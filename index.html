@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Japan Winter 2026 — Interactive Trip Guide (v8)</title>
+<title>Japan Winter 2026 — Interactive Trip Guide (v9)</title>
 <style>
   :root {
     --bg: #F8F7F4;
@@ -694,7 +694,7 @@
   <!-- TAB 1: ITINERARY -->
   <section id="tab-itinerary" class="tab-panel active">
     <div class="alert-box">
-      <strong>Optimized Day Sequences &amp; Maps:</strong> Routes on <strong>Day 2 (Ginza north-to-south)</strong>, <strong>Day 3 (Harajuku Jingumae 1→3→6-chome)</strong>, and <strong>Day 11 (Osaka Namba→Dotonbori→Minamihorie→Shinmachi)</strong> have been sequenced to eliminate backtracking. Every <strong>🗺️ Open Full Day Route</strong> opens in Car mode for a full-day pin overview, while individual <strong>Route →</strong> links use live transit/walking/driving directions.
+      <strong>Optimized Day Sequences &amp; Maps:</strong> Routes on <strong>Day 2 (Ginza north-to-south)</strong>, <strong>Day 3 (Harajuku Jingumae 1→3→6-chome)</strong>, and <strong>Days 10–11 (Katsuoji moved to Day 11 morning; Namba/Shinsekai/Dotonbori on Day 10 afternoon)</strong> are sequenced to eliminate backtracking and sunset crunches. Every <strong>🗺️ Open Full Day Route</strong> opens in Car mode for a full-day pin overview, while individual <strong>Route →</strong> links use live transit/walking/driving directions.
     </div>
 
     <div class="filter-row" id="cityFilters">
@@ -990,7 +990,7 @@
         <h3>Kansai Quirks &amp; Japanese Driving Laws</h3>
         <ul>
           <li><strong>Escalator Side Flip:</strong> In <strong>Tokyo</strong>, stand on the <strong>LEFT</strong> and walk on the right. In <strong>Osaka</strong>, stand on the <strong>RIGHT</strong> and walk on the left!</li>
-          <li><strong>Katsuoji Daruma Ritual (Day 10):</strong> Pick a mini Daruma fortune doll at the temple, read your fortune inside, and perch the doll anywhere on the stone walls or bridges for luck.</li>
+          <li><strong>Katsuoji Daruma Ritual (Day 11):</strong> Pick a mini Daruma fortune doll at the temple, read your fortune inside, and perch the doll anywhere on the stone walls or bridges for luck.</li>
           <li><strong>Self-Drive Legal Must-Knows (Day 12–13):</strong> You MUST come to a complete 3-second stop at all <strong>railroad crossings</strong> (even with gates open!) and red inverted-triangle <strong>止まれ (TOMARE)</strong> stop signs. No turning left on red lights.</li>
         </ul>
       </div>
@@ -1070,10 +1070,10 @@
 
       <div class="card">
         <div class="card-label">Ship 2 · Osaka → Tokyo</div>
-        <h3>Send Big Bags on Dec 20 Morning</h3>
+        <h3>Send Big Bags on Dec 19 Evening (or Early Dec 20)</h3>
         <p>With 4 adults in a rental car in Kawaguchiko (Dec 21–22), 4 big suitcases won't fit in a standard compact/sedan! Pack a <strong>1-night bag</strong> for Mt. Fuji.</p>
         <ul>
-          <li>Ship big bags from a Yamato counter near Ebisunishi (Naniwa Ward) on <strong>Dec 20 morning</strong> (takes 1–2 days).</li>
+          <li>Drop big bags at a Yamato counter / 7-Eleven near Ebisunishi (Naniwa Ward) on <strong>Dec 19 evening</strong> (ideal so you can leave early for Katsuoji on Dec 20 and guarantee delivery to Tokyo by Dec 22!).</li>
           <li><strong>Destination:</strong> Nearest Yamato counter to your Misuji (Taitō-ku) Airbnb (e.g., Kuramae / Asakusa Yamato office) for easy pickup on Dec 22 evening!</li>
         </ul>
       </div>
@@ -1217,6 +1217,7 @@ const PLACES = {
   fushimiInari: '68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto 612-0882, Japan',
   vermilionCafe: '5-31 Fukakusa Inari Onmaecho, Fushimi Ward, Kyoto 612-0881, Japan',
   kawaramachiStn: 'Shijōteramachi, Shimogyo Ward, Kyoto 600-8001, Japan',
+  minohKayano: 'Minoh-kayano Station, Nishijuku, Minoh, Osaka 562-0034, Japan',
   katsuoji: '2914-1 Aomatani, Minoh, Osaka 562-8508, Japan',
   rikurosNamba: '3-chōme-2-28 Namba, Chuo Ward, Osaka 542-0076, Japan',
   okoOkonomiyaki: '2-chōme-4-13 Dotonbori, Chuo Ward, Osaka 542-0071, Japan',
@@ -1569,73 +1570,74 @@ const ITINERARY = [
   },
   {
     id: 'd10', day: 'Day 10', date: 'Sat, 19 Dec', city: 'osaka',
-    title: 'Fushimi Inari → Kyo-Train Garaku → Osaka & Katsuoji Daruma Temple',
+    title: 'Fushimi Inari → Kyo-Train Garaku → Osaka (Namba Yasaka, Shinsekai, Dotonbori & OKO)',
     stay: '3-8-7 Ebisunishi, Naniwa Ward, Osaka (Night 1 of 2)',
     fullRoute: {
       origin: STAYS.osaka,
       destination: STAYS.osaka,
       waypoints: [
-        PLACES.katsuoji,
+        PLACES.nambaYasaka,
+        PLACES.tsutenkaku,
         PLACES.rikurosNamba,
+        PLACES.dotonboriGlico,
         PLACES.okoOkonomiyaki
       ],
-      mode: 'driving',
-      label: 'Osaka Loop (Naniwa Airbnb → Katsuoji Temple → Rikuro\'s Namba → OKO Okonomiyaki → Airbnb)'
+      mode: 'walking',
+      label: 'Osaka Afternoon Loop (Naniwa Airbnb → Namba Yasaka → Shinsekai → Rikuro\'s → Dotonbori → OKO Okonomiyaki → Airbnb)'
     },
     items: [
-      { id: 'd10-start', time: '07:05', anchor: true, title: 'Start: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Have suitcases packed & ready before leaving — Fushimi Inari is just 2 stops north!', map: STAYS.kyoto },
+      { id: 'd10-start', time: '07:30', anchor: true, title: 'Start: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Relaxed Kyoto morning — no Katsuoji rush today! Have bags packed before leaving for Fushimi Inari (just 2 stops north).', map: STAYS.kyoto },
       { transit: '🚇 Keihan Main Line (Sumizome → Fushimi-Inari, 4 min!) + 5m walk (~10 min)', leg: [STAYS.kyoto, PLACES.fushimiInari, 'transit'] },
-      { id: 'd10-1', time: '07:20', title: 'Fushimi Inari Taisha (Thousand Vermilion Torii Gates)', desc: 'Hike up to Yotsutsuji viewpoint (~35 min) for panoramic views over Kyoto before crowds build.', tags: [], map: PLACES.fushimiInari },
+      { id: 'd10-1', time: '07:45', title: 'Fushimi Inari Taisha (Thousand Vermilion Torii Gates)', desc: 'Hike up to Yotsutsuji viewpoint (~35 min) for panoramic views over Kyoto at an unhurried pace.', tags: [], map: PLACES.fushimiInari },
       { transit: '🚶 Walk 3 mins to Vermilion Cafe / About Us Coffee (~250 m)', leg: [PLACES.fushimiInari, PLACES.vermilionCafe, 'walking'] },
-      { id: 'd10-2', time: '08:50', title: 'Breakfast: Vermilion Cafe or About Us Coffee', desc: 'Shortlisted specialty coffee & breakfast right beside Fushimi Inari. Head back to Sumizome Airbnb by 09:40 to grab bags.', tags: [{t:'Shortlisted Cafe', c:'veg'}], map: PLACES.vermilionCafe },
-      { transit: '🚇 Check out Airbnb by 09:55 → Keihan Main Line (Sumizome → Gion-Shijo) + 5m walk to Kyoto-Kawaramachi (~25 min)', leg: [STAYS.kyoto, PLACES.kawaramachiStn, 'transit'] },
-      { id: 'd10-3', time: '10:41', title: 'Kyo-Train Garaku: Kyoto-Kawaramachi (10:41) → Osaka-Umeda (11:28)', desc: 'EXACT TIMETABLE: Garaku only departs Kyoto-Kawaramachi at 10:41, 12:41, 14:41 & 16:41 on weekends! Arrive platform 10 mins early for best tatami seats (regular Suica fare ~¥410).', tags: [{t:'10:41 Sharp! (Next is 12:41)', c:'warn'}], map: PLACES.kawaramachiStn },
+      { id: 'd10-2', time: '09:15', title: 'Breakfast: Vermilion Cafe or About Us Coffee', desc: 'Shortlisted specialty coffee & breakfast right beside Fushimi Inari. Return to Sumizome Airbnb to check out.', tags: [{t:'Shortlisted Cafe', c:'veg'}], map: PLACES.vermilionCafe },
+      { transit: '🚇 Check out Airbnb → Keihan Main Line (Sumizome → Gion-Shijo) + 5m walk to Kyoto-Kawaramachi (~25 min)', leg: [STAYS.kyoto, PLACES.kawaramachiStn, 'transit'] },
+      { id: 'd10-3', time: '10:41 / 12:41', title: 'Kyo-Train Garaku: Kyoto-Kawaramachi → Osaka-Umeda (~47 min)', desc: 'Weekend-only traditional Kyoto sightseeing train! Departs 10:41 (arr 11:28) or relaxed 12:41 (arr 13:28) — regular Suica fare (~¥410), no reservation needed. Arrive 10 mins early for tatami seats.', tags: [{t:'10:41 or 12:41 Departure', c:'ticket'}], map: PLACES.kawaramachiStn },
       { transit: '🚇 Osaka Metro Midosuji Line (Umeda → Daikokucho, 15 min) + 6m walk to Ebisunishi (~24 min)', leg: ['Osaka-Umeda Station', STAYS.osaka, 'transit'] },
-      { id: 'd10-4', time: '12:00', anchor: true, title: 'Drop Bags: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Drop suitcases at your Osaka Airbnb (or leave bags in Umeda Station coin lockers if check-in is 15:00 — saves 40 mins before heading north to Katsuoji!).', map: STAYS.osaka },
-      { transit: '🚇 Midosuji Line (Daikokucho → Minoh-Kayano, 36 min) + Hankyu Bus #29 / Taxi to Katsuoji (~20 min) (~58 min total)', leg: [STAYS.osaka, PLACES.katsuoji, 'transit'] },
-      { id: 'd10-5', time: '13:45', title: 'Katsuoji Temple (Daruma Doll Mountain Temple)', desc: 'Open Sat 08:00–18:00 (last entry 17:30), BUT last Hankyu Bus #29 back to Minoh-Kayano leaves ~16:30–17:00! Aim to finish and board return bus by 16:00 (taxi backup available).', tags: [{t:'Last Return Bus ~16:30!', c:'warn'}], map: PLACES.katsuoji },
-      { transit: '🚌 Bus #29 to Minoh-Kayano → Midosuji Line straight to Namba (~52 min)', leg: [PLACES.katsuoji, PLACES.rikurosNamba, 'transit'] },
-      { id: 'd10-6', time: '17:30', title: 'Namba: Rikuro\'s Cheesecake & 18:00 Dinner at OKO Okonomiyaki', desc: 'Grab freshly baked jiggly Rikuro\'s Cheesecake (dairy & eggs OK, zero dashi!) at Namba Main Store, then walk to OKO Fun Okonomiyaki (2-4-13 Dotonbori — opens 18:00, tiny 1-person shop so arrive ~17:50 to beat the queue!).', tags: [{t:'Vegan Menu · Arrive 17:50', c:'veg'}], map: PLACES.okoOkonomiyaki },
-      { transit: '🚇 Walk 15m south OR Midosuji Line (Namba → Daikokucho, 2 min) (~12 min)', leg: [PLACES.okoOkonomiyaki, STAYS.osaka, 'transit'] },
-      { id: 'd10-end', time: '20:15', anchor: true, title: 'Return Stay: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'End of Day 10.', map: STAYS.osaka }
+      { id: 'd10-4', time: '13:45', anchor: true, title: 'Check-in / Drop Bags: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Settle into your Osaka Airbnb (if arriving at 12:00 from the 10:41 train, drop bags & grab quick lunch at Namba/Mercy backup).', map: STAYS.osaka },
+      { transit: '🚶 Walk 7 mins north to Namba Yasaka Jinja (~550 m)', leg: [STAYS.osaka, PLACES.nambaYasaka, 'walking'] },
+      { id: 'd10-5', time: '14:15', title: 'Namba Yasaka Jinja (Giant Lion Head Shrine)', desc: 'Listed in your Places to Visit tab — literally 7 mins from your stay! Iconic 12m lion-head stage that swallows evil spirits for good luck.', tags: [{t:'From Sheet · 7m from Stay', c:'ticket'}], map: PLACES.nambaYasaka },
+      { transit: '🚶 Walk 11 mins southeast into Shinsekai (~850 m)', leg: [PLACES.nambaYasaka, PLACES.tsutenkaku, 'walking'] },
+      { id: 'd10-6', time: '15:00', title: 'Shinsekai & Tsutenkaku Tower (Optional Tower Slider)', desc: 'Retro Showa-era neon district right in your neighborhood — great afternoon photos + optional Shinsekai strawberry crepe.', tags: [], map: PLACES.tsutenkaku },
+      { transit: '🚇 Sakaisuji Line (Ebisucho → Nippombashi, 2m) + 6m walk to Namba (~12 min)', leg: [PLACES.tsutenkaku, PLACES.rikurosNamba, 'transit'] },
+      { id: 'd10-7', time: '16:30', title: 'Namba & Dotonbori: Rikuro\'s Cheesecake, Hozenji Yokocho & 10 Yen Cheese Bread', desc: 'Pick up freshly baked jiggly Rikuro\'s Cheesecake (dairy & eggs OK, zero dashi!), stroll Hozenji Yokocho moss alley, snap the Glico Running Man sign & grab 10 Yen Cheese Bread.', tags: [{t:'Dairy/Eggs OK · Zero Dashi', c:'veg'}], map: PLACES.dotonboriGlico },
+      { transit: '🚶 Walk 5 mins west along Dotonbori Canal (~350 m)', leg: [PLACES.dotonboriGlico, PLACES.okoOkonomiyaki, 'walking'] },
+      { id: 'd10-8', time: '17:50', title: 'Dinner: OKO Fun Okonomiyaki Bar (Opens 18:00 — Arrive 17:50!)', desc: '2-4-13 Dotonbori. 100% plant-based Osaka okonomiyaki & takoyaki! Tiny 1-person shop so arriving 10 mins before 18:00 beats the queue. (Backups nearby: Gyozaoh! Dotonbori or Shogun Burger plant-based patty.)', tags: [{t:'100% Vegan Dinner · Arrive 17:50', c:'veg'}], map: PLACES.okoOkonomiyaki },
+      { transit: '🚇 Midosuji Line (Namba → Daikokucho, 2 min) + 6m walk (~12 min)', leg: [PLACES.okoOkonomiyaki, STAYS.osaka, 'transit'] },
+      { id: 'd10-end', time: '20:15', anchor: true, title: 'Return Stay & Ship Big Suitcases to Tokyo (Yamato / 7-Eleven)', desc: 'Pack a 1-night bag for Mt. Fuji and drop big suitcases at a nearby Yamato counter / 7-Eleven addressed to 2-15-12 Misuji, Taito-ku — frees up your Sunday morning for Katsuoji!', tags: [{t:'Ship Bags Tonight!', c:'warn'}], map: STAYS.osaka }
     ]
   },
   {
     id: 'd11', day: 'Day 11', date: 'Sun, 20 Dec', city: 'osaka',
-    title: 'Osaka: Shinsekai, Mercy Vegan, Knives, Dotonbori, Object Osaka & Paprika Vegan',
+    title: 'Osaka: Morning Katsuoji Daruma Temple → MERCY Vegan, Knives, Object Osaka & Paprika',
     stay: '3-8-7 Ebisunishi, Naniwa Ward, Osaka (Night 2 of 2)',
     fullRoute: {
       origin: STAYS.osaka,
       destination: STAYS.osaka,
       waypoints: [
-        PLACES.tsutenkaku,
+        PLACES.katsuoji,
         PLACES.mercyVegan,
         PLACES.doguyasuji,
-        PLACES.dotonboriGlico,
         PLACES.objectOsaka,
         PLACES.paprikaShokudo
       ],
-      mode: 'walking',
-      label: 'Full-Day Walking Loop (Naniwa Airbnb → Shinsekai → Mercy Vegan → Knives → Dotonbori → Object Osaka → Paprika → Airbnb)'
+      mode: 'driving',
+      label: 'Osaka Full Day (Naniwa Airbnb → Katsuoji Morning → MERCY Vegan → Knives → Object Osaka → Paprika → Airbnb)'
     },
     items: [
-      { id: 'd11-start', time: '09:30', anchor: true, title: 'Start & Ship Big Bags: 3-chōme-8-7 Ebisunishi, Naniwa Ward', desc: 'Drop big suitcases at nearest Yamato counter / konbini addressed to your Taitō-ku Tokyo stay (2-15-12 Misuji) so you travel light in the Mt. Fuji rental car!', tags: [{t:'Ship Bags to Tokyo', c:'warn'}], map: STAYS.osaka },
-      { transit: '🚶 Walk 7 mins north to Namba Yasaka Jinja (~550 m)', leg: [STAYS.osaka, PLACES.nambaYasaka, 'walking'] },
-      { id: 'd11-0b', time: '09:50', title: 'Namba Yasaka Jinja (Giant Lion Head Shrine)', desc: 'Listed in your Places to Visit tab — literally 7 mins from your Osaka Airbnb! Giant 12m lion-head stage that swallows evil spirits for good luck.', tags: [{t:'From Sheet · 7m from Stay', c:'ticket'}], map: PLACES.nambaYasaka },
-      { transit: '🚶 Walk 11 mins southeast into Shinsekai (~850 m)', leg: [PLACES.nambaYasaka, PLACES.tsutenkaku, 'walking'] },
-      { id: 'd11-1', time: '10:35', title: 'Shinsekai & Tsutenkaku Tower (Optional Tower Slider)', desc: 'Retro Showa-era neon district right near your stay — great morning photos + optional strawberry crepe.', tags: [], map: PLACES.tsutenkaku },
-      { transit: '🚇 Sakaisuji Line (Ebisucho → Nippombashi, 2m) + 9m walk east to Kawarayamachi (~15 min)', leg: [PLACES.tsutenkaku, PLACES.mercyVegan, 'transit'] },
-      { id: 'd11-2', time: '12:00', title: 'Lunch: MERCY Vegan Factory (2-4-15 Kawarayamachi)', desc: 'Open Sundays 08:00–21:00 (closed Saturdays!). 100% vegan Japanese comfort café — katsu sandos, Japanese curry, karaage & cakes.', tags: [{t:'100% Vegan · Open Sun', c:'veg'}], map: PLACES.mercyVegan },
-      { transit: '🚶 Walk west back through Kuromon to Sennichimae Doguyasuji (~14 min / 1.1 km)', leg: [PLACES.mercyVegan, PLACES.doguyasuji, 'walking'] },
-      { id: 'd11-3', time: '13:45', title: 'Doguyasuji Kitchenware Street (Japanese Chef Knives)', desc: 'Shop authentic Sakai/Japanese chef knives (Sakai Ichimonji Mitsuhide) & matcha whisks.', tags: [{t:'Tax-Free Knives', c:'ticket'}], map: PLACES.doguyasuji },
-      { transit: '🚶 Walk 6 mins straight north into Dotonbori & Shinsaibashi (~450 m)', leg: [PLACES.doguyasuji, PLACES.dotonboriGlico, 'walking'] },
-      { id: 'd11-4', time: '15:00', title: 'Dotonbori Canal, Glico Sign & Shinsaibashi-suji Arcade', desc: 'Stroll Hozenji Yokocho moss-temple alley & covered Shinsaibashi arcade, snap the Glico Running Man sign, and grab 10 Yen Cheese Bread (Daiou Cheese Jyu-en Pan — dairy/eggs OK!).', tags: [], map: PLACES.dotonboriGlico },
-      { transit: '🚶 Walk 10 mins west across Yotsubashi-suji into Minami-Horie (~750 m)', leg: [PLACES.dotonboriGlico, PLACES.objectOsaka, 'walking'] },
-      { id: 'd11-5', time: '16:45', title: 'Object Osaka (Custom Souvenirs) & Amerika-mura / Orange Street', desc: 'Create custom patch bags & tags at Object Osaka (1-9-6 Minamihorie) right next to Paprika Shokudo!', tags: [{t:'Custom Souvenir', c:'ticket'}], map: PLACES.objectOsaka },
+      { id: 'd11-start', time: '08:20', anchor: true, title: 'Start: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Beat the Sunday crowds at Katsuoji! (If you didn\'t ship big bags to Tokyo last night, drop them at Yamato/7-Eleven before leaving.)', map: STAYS.osaka },
+      { transit: '🚇 Midosuji Line (Daikokucho → Minoh-kayano, 36m direct!) → 🚕 Taxi to Katsuoji (~17m, ~¥3,200 total for 4 — same price as Bus #30 @ ¥800×4 & skips the queue!) (~1 hr total)', leg: [STAYS.osaka, PLACES.katsuoji, 'transit'] },
+      { id: 'd11-1', time: '09:30', title: 'Katsuoji Temple (Daruma Doll Mountain Temple — Crisp Morning Light!)', desc: 'Sunday hours 08:00–17:00. Walk the peaceful hillside gardens & bridges covered in thousands of red Daruma dolls, collect the 6-layer stamp postcard, and enjoy unhurried morning light with zero sunset stress!', tags: [{t:'Taxi from Minoh-kayano = Faster & Same Cost', c:'ticket'}], map: PLACES.katsuoji },
+      { transit: '🚕 Taxi (17m) or Express Bus #30 back to Minoh-kayano → Midosuji Line south to Namba/Nippombashi (~1h 05m total)', leg: [PLACES.katsuoji, PLACES.mercyVegan, 'transit'] },
+      { id: 'd11-2', time: '12:45', title: 'Lunch: MERCY Vegan Factory Osaka (2-4-15 Kawarayamachi)', desc: 'Open Sundays 08:00–21:00 (closed Saturdays!). 100% vegan Japanese comfort café — katsu sandos, "egg" sandwiches, fluffy donuts, Japanese curry & karaage.', tags: [{t:'100% Vegan · Open Sun', c:'veg'}], map: PLACES.mercyVegan },
+      { transit: '🚶 Walk west through Kuromon Market to Sennichimae Doguyasuji (~14 min / 1.1 km)', leg: [PLACES.mercyVegan, PLACES.doguyasuji, 'walking'] },
+      { id: 'd11-3', time: '14:15', title: 'Doguyasuji Kitchenware Street (Japanese Chef Knives & Bowls)', desc: 'Shop authentic Sakai/Japanese chef knives (Sakai Ichimonji Mitsuhide), ramen bowls, chopsticks, tamagoyaki pans & matcha whisks.', tags: [{t:'Tax-Free Knives & Kitchenware', c:'ticket'}], map: PLACES.doguyasuji },
+      { transit: '🚶 Walk northwest through Shinsaibashi & Amerika-mura into Minami-Horie (~16 min / 1.2 km)', leg: [PLACES.doguyasuji, PLACES.objectOsaka, 'walking'] },
+      { id: 'd11-4', time: '15:45', title: 'Shinsaibashi, Amerika-mura & Object Osaka (Custom Souvenirs)', desc: 'Browse Shinsaibashi-suji & Amerika-mura, then create custom patch bags & tags at Object Osaka (1-9-6 Minamihorie).', tags: [{t:'Custom Souvenir', c:'ticket'}], map: PLACES.objectOsaka },
       { transit: '🚶 Walk 7 mins north into Shinmachi (~550 m)', leg: [PLACES.objectOsaka, PLACES.paprikaShokudo, 'walking'] },
-      { id: 'd11-6', time: '18:15', title: 'Farewell Osaka Dinner: Paprika Shokudo Vegan', desc: 'Osaka\'s iconic organic vegan izakaya & comfort food spot — right next to Yotsubashi Station for a 4-min ride home!', tags: [{t:'100% Vegan Dinner', c:'veg'}], map: PLACES.paprikaShokudo },
+      { id: 'd11-5', time: '18:00', title: 'Farewell Osaka Dinner: Paprika Shokudo Vegan (or Aju in Nakazaki)', desc: '1-9-9 Shinmachi — Osaka\'s iconic organic vegan izakaya & curry spot right next to Yotsubashi Station! (Alternative: Aju in Nakazaki is open Sun 17:30–21:30 & seats max 4.)', tags: [{t:'100% Vegan Dinner', c:'veg'}], map: PLACES.paprikaShokudo },
       { transit: '🚇 Yotsubashi Line (Yotsubashi → Daikokucho, 4 min) + 6m walk (~12 min)', leg: [PLACES.paprikaShokudo, STAYS.osaka, 'transit'] },
-      { id: 'd11-end', time: '20:15', anchor: true, title: 'Return Stay: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Pack 1-night bags for Mt. Fuji!', map: STAYS.osaka }
+      { id: 'd11-end', time: '20:15', anchor: true, title: 'Return Stay: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Pack 1-night bags for Monday morning Shinkansen to Mishima & Mt. Fuji!', map: STAYS.osaka }
     ]
   },
   {
@@ -1891,7 +1893,7 @@ const SHOP_ITEMS = [
 let currentCity = 'all';
 let currentFoodCity = 'all';
 let currentFoodSource = 'all';
-const STORAGE_KEY = 'jp2026_checks_v8';
+const STORAGE_KEY = 'jp2026_checks_v9';
 
 function getChecks() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
