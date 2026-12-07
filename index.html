@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Japan Winter 2026 — Interactive Trip Guide (v8)</title>
+<style>
+  :root {
+    --bg: #F8F7F4;
+    --surface: #FFFFFF;
+    --surface-alt: #F1EFEA;
+    --ink: #1C2434;
+    --muted: #5C667A;
+    --border: #E4E1D9;
+    --indigo: #1E3354;
+    --vermilion: #C84B31;
+    --vermilion-soft: #FDF0ED;
+    --sage: #2E6F52;
+    --sage-soft: #EBF5F0;
+    --amber: #B4690E;
+    --amber-soft: #FEF6E7;
+    --gold-card: #FFFDF6;
+    --gold-border: #E5C158;
+    --blue-soft: #EDF3FA;
+    --transit-bg: #F3F6FA;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(28, 36, 52, 0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #162640 0%, #243C61 100%);
+    color: #fff;
+    padding: 20px 18px 18px;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .trip-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trip-sub {
+    font-size: 0.84rem;
+    color: rgba(255,255,255,0.82);
+    margin-top: 3px;
+  }
+  .btn-dashi-top {
+    background: var(--vermilion);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  }
+  .btn-dashi-top:active { transform: scale(0.97); }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px auto 0;
+    max-width: 960px;
+  }
+  .meta-pill {
+    font-size: 0.72rem;
+    background: rgba(255,255,255,0.13);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Top Sticky Nav */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: 1;
+    min-width: 82px;
+    border: none;
+    background: none;
+    padding: 13px 10px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn.active {
+    color: var(--vermilion);
+    border-bottom-color: var(--vermilion);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 14px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Filter Chips */
+  .filter-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--indigo);
+    color: #fff;
+    border-color: var(--indigo);
+  }
+  .chip.chip-sheet.active {
+    background: #9A6700;
+    border-color: #9A6700;
+    color: #fff;
+  }
+  .chip.chip-ai.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+  }
+
+  /* Alert Banner */
+  .alert-box {
+    background: var(--amber-soft);
+    border: 1px solid #F3D5A5;
+    border-left: 4px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+  }
+  .alert-box strong { color: #7C4706; }
+
+  /* Day Card */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .day-header {
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    user-select: none;
+  }
+  .day-header:hover { background: #FCFCFA; }
+  .day-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--vermilion);
+    background: var(--vermilion-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+  .day-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .day-stay {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .chevron {
+    font-size: 0.9rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .day-card.open .chevron { transform: rotate(180deg); }
+  .day-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 16px;
+  }
+  .day-card.open .day-body { display: block; }
+
+  /* Full Day Route Banner */
+  .full-route-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--blue-soft);
+    border: 1px solid #C8D9EE;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .full-route-info {
+    font-size: 0.78rem;
+    color: var(--indigo);
+    font-weight: 600;
+    flex: 1;
+    min-width: 200px;
+  }
+  .full-route-sub {
+    font-size: 0.71rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .full-route-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--indigo);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .full-route-btn:hover { background: #15253E; }
+
+  /* Transit Leg Pill between stops */
+  .transit-leg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 2px 14px;
+    padding: 6px 11px;
+    background: var(--transit-bg);
+    border-left: 3px solid #6B8BB8;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.77rem;
+    color: #2B4263;
+  }
+  .transit-leg a {
+    margin-left: auto;
+    color: var(--indigo);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  /* Timeline Items */
+  .timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .timeline-item.stay-anchor {
+    background: #FAF9F6;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin: 4px 0;
+  }
+  .time-col {
+    width: 64px;
+    flex-shrink: 0;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--indigo);
+    padding-top: 2px;
+  }
+  .item-content { flex: 1; min-width: 0; }
+  .item-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .item-title.done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .item-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+    align-items: center;
+  }
+  .tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .tag-veg { background: var(--sage-soft); color: var(--sage); }
+  .tag-ticket { background: var(--blue-soft); color: var(--indigo); }
+  .tag-warn { background: var(--amber-soft); color: var(--amber); }
+  .tag-danger { background: var(--vermilion-soft); color: var(--vermilion); }
+  .tag-sheet { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .tag-ai { background: #E0F2FE; color: #075985; border: 1px solid #7DD3FC; }
+
+  .map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--indigo);
+    background: var(--surface-alt);
+    text-decoration: none;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .map-link:hover { background: #E6E3DB; }
+
+  .check-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid #C8C4B8;
+    background: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #fff;
+    margin-top: 1px;
+  }
+  .check-btn.checked {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  /* Cards for Vault / Food / Tips / Norms */
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--indigo);
+    margin: 18px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-title:first-child { margin-top: 2px; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+  }
+  .card.from-sheet {
+    background: var(--gold-card);
+    border: 1.5px solid var(--gold-border);
+    border-left: 4px solid #D97706;
+  }
+
+  .card.is-trap {
+    background: #FFF5F5;
+    border: 1.5px solid #E57373;
+    border-left: 4px solid #C84B31;
+  }
+  .tag-trap { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+
+  .card.from-ai {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sage);
+  }
+  .card-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+  .card-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--vermilion);
+    margin-bottom: 4px;
+  }
+  .card h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .card p, .card li {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .card ul { padding-left: 16px; margin-top: 6px; }
+  .card li { margin-bottom: 5px; }
+
+  .code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 7px;
+    gap: 8px;
+  }
+  .code-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .copy-btn {
+    border: none;
+    background: var(--indigo);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Food Legend Bar */
+  .food-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  /* Search Input */
+  .search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: var(--surface);
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--indigo); }
+
+  /* Checklist */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .checklist-item .item-title { font-size: 0.88rem; }
+
+  /* Phrase Card in Norms Tab */
+  .phrase-jp {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .phrase-romaji {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--vermilion);
+    margin-bottom: 2px;
+  }
+
+  /* Modal for Japanese No-Dashi Card */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.72);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 500px;
+    width: 100%;
+    padding: 22px 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .jp-box {
+    background: #FFF9F8;
+    border: 2px solid var(--vermilion);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .jp-big {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.65;
+    color: #111;
+  }
+  .jp-ok {
+    background: var(--sage-soft);
+    border: 1.5px solid var(--sage);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #164430;
+  }
+  .modal-close {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--indigo);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .expand-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .small-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1C2434;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="trip-title">🇯🇵 Japan Winter 2026</div>
+      <div class="trip-sub">Dec 9 – Dec 24, 2026 · 4 Adults · Door-to-Door Transit, Veg Food &amp; Local Norms</div>
+    </div>
+    <button class="btn-dashi-top" onclick="openDashiModal()">🍲 No-Dashi Card (日本語)</button>
+  </div>
+  <div class="meta-pills">
+    <span class="meta-pill">🌱 Vegetarian (No Dashi) · Dairy &amp; Eggs OK</span>
+    <span class="meta-pill">🗺️ Zero-Backtrack Day Sequences + Multi-Stop Maps</span>
+    <span class="meta-pill">🏯 Local Norms &amp; Place Guides Included</span>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTab('itinerary', this)">📅 Itinerary</button>
+    <button class="nav-btn" onclick="switchTab('vault', this)">🎫 Tickets &amp; Stays</button>
+    <button class="nav-btn" onclick="switchTab('food', this)">🍜 Veg Food</button>
+    <button class="nav-btn" onclick="switchTab('norms', this)">🏯 Local Norms</button>
+    <button class="nav-btn" onclick="switchTab('prep', this)">🛍️ Prep &amp; Shop</button>
+    <button class="nav-btn" onclick="switchTab('tips', this)">🚄 Transit &amp; Tips</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- TAB 1: ITINERARY -->
+  <section id="tab-itinerary" class="tab-panel active">
+    <div class="alert-box">
+      <strong>Optimized Day Sequences &amp; Maps:</strong> Routes on <strong>Day 2 (Ginza north-to-south)</strong>, <strong>Day 3 (Harajuku Jingumae 1→3→6-chome)</strong>, and <strong>Day 11 (Osaka Namba→Dotonbori→Minamihorie→Shinmachi)</strong> have been sequenced to eliminate backtracking. Every <strong>🗺️ Open Full Day Route</strong> opens in Car mode for a full-day pin overview, while individual <strong>Route →</strong> links use live transit/walking/driving directions.
+    </div>
+
+    <div class="filter-row" id="cityFilters">
+      <button class="chip active" onclick="filterCity('all', this)">All Days (16)</button>
+      <button class="chip" onclick="filterCity('transit', this)">Flights</button>
+      <button class="chip" onclick="filterCity('tokyo', this)">Tokyo</button>
+      <button class="chip" onclick="filterCity('takayama', this)">Takayama</button>
+      <button class="chip" onclick="filterCity('kyoto', this)">Kyoto</button>
+      <button class="chip" onclick="filterCity('osaka', this)">Osaka</button>
+      <button class="chip" onclick="filterCity('fuji', this)">Mt. Fuji</button>
+    </div>
+
+    <div class="expand-controls">
+      <button class="small-btn" onclick="toggleAllDays(true)">Expand All</button>
+      <button class="small-btn" onclick="toggleAllDays(false)">Collapse All</button>
+    </div>
+
+    <div id="itineraryContainer"></div>
+  </section>
+
+  <!-- TAB 2: TICKETS & VAULT -->
+  <section id="tab-vault" class="tab-panel">
+    <div class="section-title">✈️ Flights</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Outbound · Scoot (Dec 9–11)</div>
+        <h3>Chennai (MAA) → Singapore → Tokyo Haneda (HND)</h3>
+        <ul>
+          <li><strong>TR 779:</strong> Dep MAA T2 <strong>09 Dec 23:50</strong> → Arr SIN T1 <strong>10 Dec 06:35</strong> (4h 15m)</li>
+          <li><strong>Layover:</strong> 11h 00m at Singapore Changi (Fill SG Arrival Card online!)</li>
+          <li><strong>TR 804:</strong> Dep SIN T1 <strong>10 Dec 17:35</strong> → Arr HND T3 <strong>11 Dec 01:00</strong> (6h 25m)</li>
+          <li><em>Tip:</em> Sit on the <strong>left side</strong> for Mt. Fuji views if daylight/clear. No meal add-ons booked; bring snacks or card (Visa/MC only onboard).</li>
+        </ul>
+        <div class="code-row">
+          <span class="code-val">Scoot Ref: QFDJPN</span>
+          <button class="copy-btn" onclick="copyText('QFDJPN')">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Return · Thai AirAsia X / AirAsia (Dec 24)</div>
+        <h3>Tokyo Narita (NRT) → Bangkok → Chennai (MAA)</h3>
+        <ul>
+          <li><strong>XJ 603:</strong> Dep NRT T2 <strong>24 Dec 11:10</strong> → Arr DMK T1 <strong>16:50</strong> (7h 40m)</li>
+          <li><strong>Layover:</strong> 4h 05m at Bangkok Don Mueang (AirAsia Fly-Thru: bags checked through!)</li>
+          <li><strong>FD 153:</strong> Dep DMK T1 <strong>24 Dec 20:55</strong> → Arr MAA T2 <strong>22:55</strong> (3h 30m)</li>
+          <li><strong>Baggage:</strong> 7kg cabin/adult + <strong>20kg checked × 2</strong> (2 of the 4 adults).</li>
+        </ul>
+        <div class="code-row">
+          <span class="code-val">PNR: EYIFMS</span>
+          <button class="copy-btn" onclick="copyText('EYIFMS')">Copy</button>
+        </div>
+        <div class="code-row">
+          <span class="code-val">MMT ID: NN7AOV0H41669190117</span>
+          <button class="copy-btn" onclick="copyText('NN7AOV0H41669190117')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🚐 Airport Transfer &amp; Attractions</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Haneda Private Transfer · 11 Dec 01:00</div>
+        <h3>Haneda T3 → 5-12-17 Yahiro, Sumida-ku</h3>
+        <p>Economy 10-seater (max 9 pax / 9 standard 24" bags). Free wait: <strong>90 mins</strong> after landing (¥100/min after). Operator: <strong>Hakuu Co Ltd.</strong> (+86-15062224386).</p>
+        <ul>
+          <li><strong>T3 Pickup Steps:</strong> Exit arrivals → Turn left → Go straight → At <strong>Tully's Coffee</strong>, take elevator on right to <strong>1F</strong> → Exit main door → Walk to end → Contact driver via Klook app (free airport Wi-Fi).</li>
+        </ul>
+        <div class="code-row">
+          <span class="code-val">Klook Ref: VVM294928</span>
+          <button class="copy-btn" onclick="copyText('VVM294928')">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Shibuya Sky · Sat 12 Dec</div>
+        <h3>Entry Window: 14:40 – 14:59 (4 Adults)</h3>
+        <p><strong>14F, Shibuya Scramble Square</strong> (directly above Shibuya Station). No re-entry; arrive strictly within the 20-min window.</p>
+        <p style="margin-top:6px; color:#B4690E; font-weight:600;">⚠️ PHYSICAL PASSPORTS REQUIRED AT GATE! (QR voucher is for staff verification only.)</p>
+        <div class="code-row">
+          <span class="code-val">KLOOK-20261128-6CZ8</span>
+          <button class="copy-btn" onclick="copyText('KLOOK-20261128-6CZ8')">Copy</button>
+        </div>
+        <div class="tag-row">
+          <a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=2-24-12+Shibuya,+Shibuya-ku,+Tokyo">📍 Google Maps</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🚄 Booked Trains (Shinkansen &amp; Hida Express)</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Mon 14 Dec · Nagoya → Takayama</div>
+        <h3>Limited Express Hida 9 (11:43 → 14:14)</h3>
+        <p>Platform 11 (verify on board). <strong>Scan QR / enter code at JR Ticket Machine</strong> at Nagoya Station to collect paper tickets before boarding! (Arrive Nagoya by ~11:05 AM from Tokyo Shinkansen.)</p>
+        <div class="code-row">
+          <span class="code-val">Pair 1 Code: 09992038400 (Res 48648)</span>
+          <button class="copy-btn" onclick="copyText('09992038400')">Copy</button>
+        </div>
+        <p style="margin-top:6px;">Booking Ref: <code>BUB389933</code> (2 Adults shown — check Klook app for the 2nd pair's collection code!)</p>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Wed 16 Dec · Takayama → Kyoto (Direct)</div>
+        <h3>Limited Express Hida 36 (15:34 → 19:17)</h3>
+        <p>3h 43m direct train! <strong>Collect paper tickets at Takayama JR Ticket Machine</strong> before 15:15.</p>
+        <div class="code-row">
+          <span class="code-val">Pair 1 (x2): 09992020233 (Res 41948)</span>
+          <button class="copy-btn" onclick="copyText('09992020233')">Copy</button>
+        </div>
+        <div class="code-row">
+          <span class="code-val">Pair 2 (x2): 09992050182 (Res 43774)</span>
+          <button class="copy-btn" onclick="copyText('09992050182')">Copy</button>
+        </div>
+        <p style="margin-top:6px;">Ref: <code>BFQ454009</code> (Pair 1)</p>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Mon 21 Dec · Shin-Osaka → Mishima</div>
+        <h3>Shinkansen HIKARI 702 (09:48 → 11:57)</h3>
+        <p><strong>Direct QR-Tickets</strong> (crank up phone brightness &amp; scan at Shinkansen gate — no paper pickup needed!). Seat <strong>E</strong> is Mt. Fuji side!</p>
+        <div class="code-row">
+          <span class="code-val">Res 2122 · Car 13 · Seats 2-D &amp; 2-E</span>
+          <button class="copy-btn" onclick="copyText('2122')">Copy</button>
+        </div>
+        <div class="code-row">
+          <span class="code-val">Res 2229 · Car 14 · Seats 4-D &amp; 4-E</span>
+          <button class="copy-btn" onclick="copyText('2229')">Copy</button>
+        </div>
+        <p style="margin-top:6px; font-size:0.75rem;">Keep PDFs <code>e139581-3930.pdf</code> &amp; <code>3c32a9c-7882.pdf</code> saved offline on phone for QR scanning.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Insurance · IndusInd + Outbound Policy (₹5,026 Paid)</div>
+        <h3>MMT Return Policy: 203092628671284701</h3>
+        <p>Your <code>Booked</code> tab confirms one traveller paid <strong>₹5,026</strong> for Travel Insurance. Keep both that outbound medical PDF (Dec 9–24) and this MMT return policy saved offline on all 4 phones.</p>
+        <div class="code-row">
+          <span class="code-val">IndusInd Helpline: +91-22-4890-3009</span>
+          <button class="copy-btn" onclick="copyText('+912248903009')">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Sheet Expense Audit · Booked Tab Check</div>
+        <h3>Reconcile Before Settling Split</h3>
+        <ul>
+          <li><strong>Possible Duplicate Visa:</strong> Row 2 (<code>Visa</code> ₹18,000) &amp; Row 16 (<code>Visa Fee</code> ₹18,000) are BOTH logged under the same traveller.</li>
+          <li><strong>Missing 2nd Pair Shinkansen Cost:</strong> Row 12 (Osaka→Mishima 2nd pair, Res 2229) is booked but has a blank amount (~₹12,482 missing from one payer's ₹69,766 total).</li>
+          <li><strong>Unassigned Airbnbs:</strong> Tokyo #2 (₹31,044.74) &amp; Kawaguchiko (₹25,198) have no payer listed in Column C.</li>
+          <li><strong>Payer A (₹2,14,293) &amp; Payer B (₹14,720):</strong> Verified exact! Deduped booked subtotal so far: <strong>₹4,91,353</strong> (plus Row 12 train).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">🏨 Confirmed Stays (All 6 Exact Addresses)</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Dec 10 – 14 (4 Nights) · Tokyo #1</div>
+        <h3>Sumida-ku Airbnb</h3>
+        <p><strong>5-chōme-12-17 Yahiro, Sumida City, Tokyo 131-0041</strong><br>Nearest station: Yahiro Station (Keisei Oshiage Line, ~5 min walk).</p>
+        <div class="code-row">
+          <span class="code-val">5-12-17 Yahiro, Sumida-ku, Tokyo 131-0041</span>
+          <button class="copy-btn" onclick="copyText('5-chōme-12-17 Yahiro, Sumida City, Tokyo 131-0041, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=5-ch%C5%8Dme-12-17+Yahiro,+Sumida+City,+Tokyo+131-0041,+Japan">📍 Google Maps</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Dec 14 – 16 (2 Nights) · Takayama</div>
+        <h3>KOKO HOTEL Hida Takayama</h3>
+        <p><strong>2-51 Hatsudamachi, Takayama, Gifu 506-0008</strong> (初田町2丁目51番地)<br>~5 min walk from Takayama Station. Free cancel until Dec 13 23:59.</p>
+        <div class="code-row">
+          <span class="code-val">2-51 Hatsudamachi, Takayama 506-0008</span>
+          <button class="copy-btn" onclick="copyText('2-51 Hatsudamachi, Takayama, Gifu 506-0008, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=2-51+Hatsudamachi,+Takayama,+Gifu+506-0008,+Japan">📍 Google Maps</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Dec 16 – 19 (3 Nights) · Kyoto</div>
+        <h3>Fushimi-ku Kyoto Airbnb</h3>
+        <p><strong>739-3 Sumizomecho, Fushimi-ku, Kyoto 612-0051</strong> (伏見区墨染町739番地3)<br>2 min walk to Sumizome Station (Keihan Main Line) — 2 stops from Fushimi Inari &amp; direct to Gion-Shijo!</p>
+        <div class="code-row">
+          <span class="code-val">伏見区墨染町739番地3, 京都市 612-0051</span>
+          <button class="copy-btn" onclick="copyText('伏見区墨染町739番地3, 京都市, 京都府 612-0051, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=%E4%BC%8F%E8%A6%8B%E5%8C%BA%E5%A2%A8%E6%9F%93%E7%94%BA739%E7%95%AA%E5%9C%B03,+%E4%BA%AC%E9%83%BD%E5%B8%82,+%E4%BA%AC%E9%83%BD%E5%BA%9C+612-0051,+Japan">📍 Google Maps</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Dec 19 – 21 (2 Nights) · Osaka</div>
+        <h3>Naniwa Ward Airbnb</h3>
+        <p><strong>3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka 556-0003</strong><br>Steps from Imamiyaebisu / Shin-Imamiya / Daikokucho Stations &amp; Shinsekai.</p>
+        <div class="code-row">
+          <span class="code-val">3-8-7 Ebisunishi, Naniwa-ku, Osaka 556-0003</span>
+          <button class="copy-btn" onclick="copyText('3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka 556-0003, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=3-ch%C5%8Dme-8-7+Ebisunishi,+Naniwa+Ward,+Osaka+556-0003,+Japan">📍 Google Maps</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Dec 21 – 22 (1 Night) · Mt. Fuji</div>
+        <h3>Fujikawaguchiko North Shore Airbnb</h3>
+        <p><strong>100 Ōishi B, Fujikawaguchiko, Yamanashi 401-0305</strong><br>Right by Oishi Park on Lake Kawaguchiko's North Shore — prime sunrise Mt. Fuji view!</p>
+        <div class="code-row">
+          <span class="code-val">100 Ōishi B, Fujikawaguchiko 401-0305</span>
+          <button class="copy-btn" onclick="copyText('100 Ōishi B, Fujikawaguchiko, Minamitsuru District, Yamanashi 401-0305, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=100+%C5%8Cishi+B,+Fujikawaguchiko,+Minamitsuru+District,+Yamanashi+401-0305,+Japan">📍 Google Maps</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Dec 22 – 24 (2 Nights) · Tokyo #2</div>
+        <h3>Taitō-ku Airbnb (Misuji / Asakusa)</h3>
+        <p><strong>2-chōme-15-12 Misuji, Taito City, Tokyo 111-0055</strong><br>Near Kuramae (Asakusa/Oedo Lines) &amp; Shin-Okachimachi — direct Toei Asakusa Line / Keisei access to Narita T2!</p>
+        <div class="code-row">
+          <span class="code-val">2-15-12 Misuji, Taito-ku, Tokyo 111-0055</span>
+          <button class="copy-btn" onclick="copyText('2-chōme-15-12 Misuji, Taito City, Tokyo 111-0055, Japan')">Copy</button>
+        </div>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=2-ch%C5%8Dme-15-12+Misuji,+Taito+City,+Tokyo+111-0055,+Japan">📍 Google Maps</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VEG FOOD GUIDE -->
+  <section id="tab-food" class="tab-panel">
+    <div class="food-legend">
+      <span class="legend-item"><span class="tag tag-sheet">📋 From Google Sheet</span> Shortlisted in your sheet's Foods / City tabs (gold border)</span>
+      <span class="legend-item"><span class="tag tag-ai">✨ Added by Gemini</span> Recommended dashi-free / dairy-egg OK additions (green border)</span>
+    </div>
+
+    <input type="text" id="foodSearch" class="search-input" placeholder="Search restaurants, ramen, pizza, melonpan, sweet potato, city..." oninput="renderFood()">
+
+    <div class="filter-row" id="foodSourceFilters">
+      <button class="chip active" onclick="filterFoodSource('all', this)">All Sources</button>
+      <button class="chip chip-sheet" onclick="filterFoodSource('sheet', this)">📋 From Google Sheet Only</button>
+      <button class="chip chip-ai" onclick="filterFoodSource('ai', this)">✨ Added by Gemini Only</button>
+      <button class="chip" onclick="filterFoodSource('trap', this)">🚨 Dashi / Fish Traps</button>
+    </div>
+
+    <div class="filter-row" id="foodFilters">
+      <button class="chip active" onclick="filterFoodCity('all', this)">All Cities</button>
+      <button class="chip" onclick="filterFoodCity('Tokyo', this)">Tokyo</button>
+      <button class="chip" onclick="filterFoodCity('Takayama', this)">Takayama</button>
+      <button class="chip" onclick="filterFoodCity('Kyoto', this)">Kyoto</button>
+      <button class="chip" onclick="filterFoodCity('Arashiyama', this)">Arashiyama</button>
+      <button class="chip" onclick="filterFoodCity('Osaka', this)">Osaka</button>
+      <button class="chip" onclick="filterFoodCity('Kawaguchiko', this)">Kawaguchiko</button>
+      <button class="chip" onclick="filterFoodCity('DisneySea', this)">DisneySea</button>
+      <button class="chip" onclick="filterFoodCity('Konbini', this)">Konbini / Sweets</button>
+    </div>
+
+    <div class="grid-2" id="foodContainer"></div>
+  </section>
+
+  <!-- TAB 4: LOCAL NORMS & PLACE TIPS (NEW TAB) -->
+  <section id="tab-norms" class="tab-panel">
+    <div class="section-title">📍 Place-Specific Insider Tips &amp; Things to Do</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Tokyo · Ginza, Harajuku, Shibuya &amp; DisneySea</div>
+        <h3>Tokyo Highlights &amp; Practical Rules</h3>
+        <ul>
+          <li><strong>Shibuya Sky (Day 3):</strong> No bags, hats, scarves, or loose items allowed on the open-air roof—use the <strong>¥100 coin lockers</strong> on 14F (your ¥100 coin is refunded when you unlock). Physical passports are mandatory at the gate.</li>
+          <li><strong>Senso-ji Fortune Slips (Day 4):</strong> Drop ¥100, shake the metal box until one wooden stick emerges, and open the matching drawer. If you draw <em>Kyo</em> (bad fortune), tie the paper onto the temple's metal racks to leave the bad luck behind!</li>
+          <li><strong>Tokyo DisneySea (Day 14):</strong> Scan all 4 tickets into ONE group inside the <strong>Tokyo Disney Resort App</strong> the second you pass the turnstiles to grab Standby Passes / Premier Access (DPA) for Fantasy Springs (<em>Frozen</em>, <em>Rapunzel</em>, <em>Peter Pan</em>).</li>
+          <li><strong>Street Smoking Ban:</strong> Smoking while walking is banned across central Tokyo (Ginza, Shibuya, Shinjuku, Taito-ku)—use enclosed smoking booths only.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Takayama &amp; Shirakawa-go · Japanese Alps</div>
+        <h3>Mountain Town Rhythm &amp; Etiquette</h3>
+        <ul>
+          <li><strong>Early Evening Shutdown:</strong> Sanmachi Suji shops close at <strong>17:00</strong> and most Takayama restaurants stop taking orders by <strong>19:30</strong>—aim for dinner at 18:00 sharp.</li>
+          <li><strong>Sake Brewery Tasting:</strong> At Funasaka or Harada Sake Brewery in Sanmachi Suji, buy a souvenir ochoko cup (~¥300–¥500) to sample several local Hida sakes from coin-operated dispensers.</li>
+          <li><strong>Shirakawa-go (Day 6):</strong> Ogimachi is a real, lived-in village—never enter fenced gardens, look into farmhouse windows, or fly drones. Carry your own veg lunch/snacks from Takayama Station konbini.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Kyoto · Fushimi Inari, Higashiyama &amp; Gion</div>
+        <h3>Temple Etiquette, Goshuin &amp; Gion Rules</h3>
+        <ul>
+          <li><strong>Gion Photography Ban:</strong> Never block or photograph Geiko/Maiko without explicit permission, and do NOT enter private residential lanes in Gion (signs mark restricted alleys with fines).</li>
+          <li><strong>Goshuin Stamp Collecting:</strong> Buy an accordion stamp book (<em>Goshuincho</em>, ¥1,500–¥2,000) at Meiji Jingu, Senso-ji, or Kiyomizu-dera. Present it at the temple's <em>Goshuin-jo</em> office with ¥300–¥500 cash for a hand-brushed calligraphy seal.</li>
+          <li><strong>Fushimi Inari Strategy:</strong> The first 10 minutes of torii gates are packed; keep walking 25–30 minutes up to the <strong>Yotsutsuji intersection</strong> for quiet paths and sweeping Kyoto views.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Osaka &amp; Mt. Fuji · Katsuoji &amp; Self-Drive Rules</div>
+        <h3>Kansai Quirks &amp; Japanese Driving Laws</h3>
+        <ul>
+          <li><strong>Escalator Side Flip:</strong> In <strong>Tokyo</strong>, stand on the <strong>LEFT</strong> and walk on the right. In <strong>Osaka</strong>, stand on the <strong>RIGHT</strong> and walk on the left!</li>
+          <li><strong>Katsuoji Daruma Ritual (Day 10):</strong> Pick a mini Daruma fortune doll at the temple, read your fortune inside, and perch the doll anywhere on the stone walls or bridges for luck.</li>
+          <li><strong>Self-Drive Legal Must-Knows (Day 12–13):</strong> You MUST come to a complete 3-second stop at all <strong>railroad crossings</strong> (even with gates open!) and red inverted-triangle <strong>止まれ (TOMARE)</strong> stop signs. No turning left on red lights.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">🙇 Essential Japanese Etiquette &amp; Local Norms</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Dining &amp; Payments</div>
+        <ul>
+          <li><strong>Zero Tipping — Anywhere:</strong> Never leave extra cash on restaurant tables or in taxis—staff will literally chase you down the street to return it. Express appreciation with a warm <em>"Gochisousama deshita!"</em> when exiting.</li>
+          <li><strong>Use the Payment Tray:</strong> At registers, place cash or cards into the small plastic/metal tray (<em>karuton</em>) rather than handing directly hand-to-hand.</li>
+          <li><strong>Slurping Noodles is Good Manners:</strong> Slurping ramen or soba cools the noodles and shows appreciation to the chef.</li>
+          <li><strong>Chopstick Taboos:</strong> Never stick chopsticks vertically into rice or pass food directly from chopstick to chopstick (both are Buddhist funeral customs).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Trains, Shoes &amp; Public Spaces</div>
+        <ul>
+          <li><strong>Silent Trains ("Manner Mode"):</strong> Keep phones on silent and never take phone calls on subways or trains. Wear backpacks on your front in crowded cars, and hold off eating/drinking on local city metros (eating bento is fine on long-distance Shinkansen &amp; Hida Express).</li>
+          <li><strong>Shoes Off at Genkan:</strong> Remove shoes whenever you see a raised step, tatami mat, or shoe lockers (Airbnbs, traditional restaurants like Shigetsu/Kominka Nakamura, temple halls). Never wear restroom slippers back into the main room!</li>
+          <li><strong>Carry a Trash Pouch:</strong> Public street bins are almost nonexistent—keep a small zip-top bag in your daypack and toss trash at 7-Eleven/Lawson or train station bins.</li>
+          <li><strong>Shrine vs. Temple:</strong> At <strong>Shrines</strong> (torii gate): bow twice, clap twice, bow once. At <strong>Temples</strong> (incense burner): bow quietly with palms together—<strong>do not clap</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">🗣️ Handy Japanese Phrases (Tap to Copy)</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="phrase-jp">すみません (Sumimasen)</div>
+        <div class="phrase-romaji">Excuse me / Sorry / Thank you</div>
+        <p>The single most useful word in Japan—use it to politely get a server's attention, pass through crowds, or apologize.</p>
+      </div>
+      <div class="card">
+        <div class="phrase-jp">ごちそうさまでした (Gochisousama deshita)</div>
+        <div class="phrase-romaji">Thank you for the delicious meal!</div>
+        <p>Say this to the chef/staff as you leave any restaurant or ramen shop.</p>
+      </div>
+      <div class="card">
+        <div class="phrase-jp">お会計お願いします (O-kaikei onegaishimasu)</div>
+        <div class="phrase-romaji">Check / Bill, please</div>
+        <p>Often you take the laminated bill slip from your table directly to the front register to pay.</p>
+      </div>
+      <div class="card">
+        <div class="phrase-jp">魚のだしは入っていますか？</div>
+        <div class="phrase-romaji">Sakana no dashi wa haitte imasu ka? — "Does this contain fish dashi?"</div>
+        <p>Quick verbal check before ordering—or tap the red <strong>No-Dashi Card</strong> button in the header!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PREP & SHOPPING -->
+  <section id="tab-prep" class="tab-panel">
+    <div class="section-title">🚨 Pre-Trip Action Checklist (Do Before Dec 9!)</div>
+    <div id="prepList"></div>
+
+    <div class="section-title">🛍️ Japan Shopping &amp; Souvenir Checklist</div>
+    <div id="shopList"></div>
+  </section>
+
+  <!-- TAB 6: TRANSIT & TIPS -->
+  <section id="tab-tips" class="tab-panel">
+    <div class="section-title">🧳 Luggage Forwarding (Takkyubin) Game Plan</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Ship 1 · Tokyo → Kyoto</div>
+        <h3>Send Big Bags on Dec 13 Evening</h3>
+        <p>Takayama trains (Hida Express) have tight overhead racks and Shirakawa-go buses have limited space. Pack a <strong>2-day backpack</strong> for Takayama (Dec 14–16).</p>
+        <ul>
+          <li>Drop big bags at a <strong>Yamato Transport (Kuroneko)</strong> counter or 7-Eleven/FamilyMart near Yahiro (Sumida-ku) on Dec 13 evening.</li>
+          <li><strong>Destination:</strong> Ask your Fushimi-ku Kyoto Airbnb host if they accept Yamato delivery — if not, ship to <strong>Yamato Transport Kyoto Station Hachijo Counter</strong> (open till 21:00) and pick up right when Hida 36 arrives at 19:17 on Dec 16!</li>
+        </ul>
+        <div class="tag-row"><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Yamato+Transport+Kyoto+Station+Hachijo">📍 Kyoto Station Yamato</a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Ship 2 · Osaka → Tokyo</div>
+        <h3>Send Big Bags on Dec 20 Morning</h3>
+        <p>With 4 adults in a rental car in Kawaguchiko (Dec 21–22), 4 big suitcases won't fit in a standard compact/sedan! Pack a <strong>1-night bag</strong> for Mt. Fuji.</p>
+        <ul>
+          <li>Ship big bags from a Yamato counter near Ebisunishi (Naniwa Ward) on <strong>Dec 20 morning</strong> (takes 1–2 days).</li>
+          <li><strong>Destination:</strong> Nearest Yamato counter to your Misuji (Taitō-ku) Airbnb (e.g., Kuramae / Asakusa Yamato office) for easy pickup on Dec 22 evening!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">🚗 Self-Drive Checklist (Mishima → Kawaguchiko → Tokyo or Mishima)</div>
+    <div class="card" style="margin-bottom:14px;">
+      <ul>
+        <li><strong>Can you drop the car in Tokyo instead of Mishima on Dec 22?</strong> <strong>YES!</strong> Major agencies at Mishima Station South Exit (<strong>Toyota Rent a Car, Nippon Rent-A-Car, Nissan</strong>) allow one-way drop-offs (<em>norisute</em>) at Tokyo branches like <strong>Ueno Station</strong> or <strong>Tokyo Station</strong> (10 mins from your Misuji Airbnb).</li>
+        <li><strong>Cost &amp; Time Comparison:</strong> Direct drive Kawaguchiko → Ueno/Tokyo takes ~2h 15m + ~¥8,800–¥12,100 one-way fee + ~¥4,000 tolls = <strong>~¥13,500–¥16,500 total</strong>. Returning to Mishima + 4 Shinkansen tickets costs ~¥17,800 total (¥1,500 tolls + ¥4,070 × 4 tickets) and takes ~2h 15m combined. <strong>Dropping in Ueno saves luggage transfers and costs slightly less!</strong></li>
+        <li><strong>Mandatory Documents:</strong> Original Indian Driving License + <strong>1949 Geneva Convention International Driving Permit (IDP)</strong> + Passport.</li>
+        <li><strong>Winter Tires (Crucial in Dec!):</strong> Request <strong>Studless / Snow Tires (スタッドレスタイヤ)</strong> + <strong>ETC Card</strong> when booking — Lake Kawaguchiko (Oishi) drops below 0°C at night in mid-December.</li>
+      </ul>
+    </div>
+
+    <div class="section-title">📱 Must-Have Apps &amp; Practical Tips</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Essential Apps</div>
+        <ul>
+          <li><strong>Google Maps:</strong> Best for exact train platforms, car numbers, and exits.</li>
+          <li><strong>Suica / PASMO (Apple Wallet):</strong> iPhone users can add Suica directly in Apple Wallet and top up via Apple Pay! Android users should buy a physical <strong>Welcome Suica</strong> (or regular Suica) at Haneda T3 / Yahiro / Oshiage Station.</li>
+          <li><strong>Visit Japan Web:</strong> Complete Immigration + Customs QR before Dec 10 for fast entry at Haneda!</li>
+          <li><strong>Didi / GO Taxi:</strong> Easiest cab hailing apps in Tokyo, Kyoto &amp; Osaka.</li>
+          <li><strong>Tokyo Disney Resort App:</strong> Needed for DisneySea DPA (Premier Access) &amp; Mobile Food Order on Dec 23.</li>
+          <li><strong>Stamp Quest (SQ):</strong> Great for collecting free <strong>Eki Stamps</strong> at stations and <strong>Goshuin</strong> temple stamps!</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Winter Weather &amp; Emergencies</div>
+        <ul>
+          <li><strong>Mid-Dec Temps:</strong> Tokyo/Osaka/Kyoto: 4°C–12°C. <strong>Takayama &amp; Kawaguchiko: -3°C to 6°C</strong> (pack thermals, windproof jacket, gloves, beanie, and grippy shoes!).</li>
+          <li><strong>Early Sunsets:</strong> Sunset is ~<strong>16:30–16:50</strong> in December. Schedule outdoor viewpoints (Shibuya Sky, Kiyomizu-dera, Chureito Pagoda, Katsuoji) earlier in the afternoon!</li>
+          <li><strong>Emergency Numbers:</strong> Police <strong>110</strong> · Ambulance / Fire <strong>119</strong> · Japan Visitor Hotline (24/7 English): <strong>050-3816-2787</strong>.</li>
+          <li><strong>Tax-Free Shopping:</strong> Carry physical passports daily — spending ¥5,000+ at Uniqlo/GU, Don Quijote, Itoya, Kiddy Land, or drugstores gets instant 10% tax-free!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- JAPANESE NO-DASHI MODAL -->
+<div class="modal-backdrop" id="dashiModal" onclick="if(event.target===this) closeDashiModal()">
+  <div class="modal-card">
+    <div class="card-label">Show This Screen to Restaurant Staff</div>
+    <h2 style="font-size:1.15rem; margin-bottom:4px;">Vegetarian · Strict No Dashi Card</h2>
+    <p style="font-size:0.8rem; color:var(--muted);">Clearly explains: No meat, no fish/seafood, NO fish/bonito dashi. Kelp/shiitake dashi, dairy &amp; eggs are OK.</p>
+
+    <div class="jp-box">
+      <div class="jp-big">
+        すみません、私はベジタリアンです。<br><br>
+        <strong>肉・魚・魚介類</strong>は食べられません。<br>
+        また、<span style="color:#C84B31;">魚のだし（かつお節・煮干し・魚醤・チキンエキス等）</span>も食べられません。
+      </div>
+      <div class="jp-ok">
+        ⭕️ 昆布だし・しいたけだし・野菜だしは大丈夫です。<br>
+        ⭕️ 卵（たまご）・乳製品（チーズ・牛乳・バター）も大丈夫です。
+      </div>
+    </div>
+
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+      <strong>English Translation:</strong> "Excuse me, I am vegetarian. I cannot eat meat, fish, or seafood. I also cannot eat fish-based dashi (bonito flakes, dried sardines, fish sauce, chicken extract, etc.). Kelp (kombu) dashi, shiitake dashi, and vegetable broth are OK. Eggs and dairy (cheese, milk, butter) are also OK."
+    </p>
+
+    <button class="modal-close" onclick="closeDashiModal()">Close Card</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const STAYS = {
+  tokyo1: '5-chōme-12-17 Yahiro, Sumida City, Tokyo 131-0041, Japan',
+  takayama: '2-51 Hatsudamachi, Takayama, Gifu 506-0008, Japan',
+  kyoto: '739-3 Sumizomecho, Fushimi-ku, Kyoto 612-0051, Japan',
+  osaka: '3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka 556-0003, Japan',
+  fuji: '100 Ōishi B, Fujikawaguchiko, Minamitsuru District, Yamanashi 401-0305, Japan',
+  tokyo2: '2-chōme-15-12 Misuji, Taito City, Tokyo 111-0055, Japan'
+};
+
+// Unambiguous exact street addresses for Google Maps
+const PLACES = {
+  tokyoStn: '1-chōme-9 Marunouchi, Chiyoda City, Tokyo 100-0005, Japan',
+  itoyaGinza: '2-chōme-7-15 Ginza, Chuo City, Tokyo 104-0061, Japan',
+  marronnierGinza: '3-chōme-2-1 Ginza, Chuo City, Tokyo 104-0061, Japan',
+  onitsukaRed: '4-chōme-5-1 Ginza, Chuo City, Tokyo 104-0061, Japan',
+  tsuboyakiImo: '7-chōme-6-4 Ginza, Chuo City, Tokyo 104-0061, Japan',
+  tokyoTower: '4-chōme-2-8 Shibakoen, Minato City, Tokyo 105-0011, Japan',
+  komedaIs: '1-chōme-13-1 Tsukiji, Chuo City, Tokyo 104-0045, Japan',
+
+  meijiJingu: '1-1 Yoyogikamizonocho, Shibuya, Tokyo 151-8557, Japan',
+  takeshitaSt: '1-chōme-17 Jingūmae, Shibuya, Tokyo 150-0001, Japan',
+  caspace: '3-chōme-24-3 Jingūmae, Shibuya, Tokyo 150-0001, Japan',
+  jangaraHarajuku: '1-chōme-13-21 Jingūmae, Shibuya, Tokyo 150-0001, Japan',
+  hpHarajuku: '6-chōme-31-17 Jingūmae, Shibuya, Tokyo 150-0001, Japan',
+  kiddyLand: '6-chōme-1-9 Jingūmae, Shibuya, Tokyo 150-0001, Japan',
+  shibuyaSky: '2-chōme-24-12 Shibuya, Tokyo 150-0002, Japan',
+  masakaShibuya: '15-1 Udagawacho, Shibuya, Tokyo 150-0042, Japan',
+  omoideYokocho: '1-chōme-2 Nishishinjuku, Shinjuku City, Tokyo 160-0023, Japan',
+
+  sensoji: '2-chōme-3-1 Asakusa, Taito City, Tokyo 111-0032, Japan',
+  kagetsudo: '2-chōme-7-13 Asakusa, Taito City, Tokyo 111-0032, Japan',
+  age3Asakusa: '2-chōme-7-22 Asakusa, Taito City, Tokyo 111-0032, Japan',
+  yoroiyaAsakusa: '1-chōme-36-7 Asakusa, Taito City, Tokyo 111-0032, Japan',
+  yodobashiAkiba: '1-1 Kanda Hanaokacho, Chiyoda City, Tokyo 101-0028, Japan',
+  donkiAkiba: '4-chōme-3-3 Sotokanda, Chiyoda City, Tokyo 101-0021, Japan',
+
+  nagoyaStn: '1-chōme-1-4 Meieki, Nakamura Ward, Nagoya, Aichi 450-0002, Japan',
+  takayamaStn: '5-chōme-38 Shōwamachi, Takayama, Gifu 506-0053, Japan',
+  sanmachiSuji: '1-chōme Kamisannomachi, Takayama, Gifu 506-0846, Japan',
+  visaiRamen: '5-chōme-15-3 Hanasatomachi, Takayama, Gifu 506-0026, Japan',
+  suzuyaTakayama: '24 Hanakawamachi, Takayama, Gifu 506-0015, Japan',
+  royalNanHouse: '6-chōme-18 Hanasatomachi, Takayama, Gifu 506-0026, Japan',
+  takayamaJinya: '1-5 Hachikenmachi, Takayama, Gifu 506-0012, Japan',
+  faloCoffee: '45-3 Kamiichinomachi, Takayama, Gifu 506-0844, Japan',
+  shirakawago: 'Ogimachi, Shirakawa, Ono District, Gifu 501-5627, Japan',
+  ramenKamon: '2-chōme-19 Honmachi, Takayama, Gifu 506-0011, Japan',
+  miyagawaMarket: 'Shimosannomachi, Takayama, Gifu 506-0841, Japan',
+  kusakabeMuseum: '1-chōme-52 Oshinmachi, Takayama, Gifu 506-0851, Japan',
+  sakurayamaShrine: '178 Sakuramachi, Takayama, Gifu 506-0858, Japan',
+  ebisuSoba: '46 Kamininomachi, Takayama, Gifu 506-0845, Japan',
+
+  kyotoStn: 'Higashishiokōji Kamadonocho, Shimogyo Ward, Kyoto 600-8216, Japan',
+  vegOutKyoto: '448 Inaricho, Shimogyo Ward, Kyoto 600-8133, Japan',
+  unoRamenKyoto: '901 Higashishiokojicho, Shimogyo Ward, Kyoto 600-8216, Japan',
+  mercyKyotoStn: '3 Kamayacho, Shimogyo Ward, Kyoto 600-8310, Japan',
+  nishikiMarket: 'Nakamichi, Nakagyo Ward, Kyoto 604-8054, Japan',
+  kyotoEngineRamen: '580-2 Nakanocho, Nakagyo Ward, Kyoto 604-8042, Japan',
+  nijiyaKyoto: '287 Minamikurumayacho, Nakagyo Ward, Kyoto 604-8022, Japan',
+  ajuOsaka: '1-chōme-10-14 Nakazaki, Kita Ward, Osaka 530-0016, Japan',
+  kiyomizudera: '1-chōme-294 Kiyomizu, Higashiyama Ward, Kyoto 605-0862, Japan',
+  yasakaPagoda: '388 Yasaka Kamimachi, Higashiyama Ward, Kyoto 605-0827, Japan',
+  pizzaStradaGion: '557-6 Komatsucho, Higashiyama Ward, Kyoto 605-0811, Japan',
+  arashiyamaBamboo: 'Sagaogurayama Tabuchiyamacho, Ukyo Ward, Kyoto 616-8394, Japan',
+  tenryuji: '68 Sagatenryūji Susukinobabachō, Ukyo Ward, Kyoto 616-8385, Japan',
+  kinkakuji: '1 Kinkakujicho, Kita Ward, Kyoto 603-8361, Japan',
+  teamlabKyoto: '21-5 Higashikujō Higashiiwamotocho, Minami Ward, Kyoto 601-8006, Japan',
+
+  fushimiInari: '68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto 612-0882, Japan',
+  vermilionCafe: '5-31 Fukakusa Inari Onmaecho, Fushimi Ward, Kyoto 612-0881, Japan',
+  kawaramachiStn: 'Shijōteramachi, Shimogyo Ward, Kyoto 600-8001, Japan',
+  katsuoji: '2914-1 Aomatani, Minoh, Osaka 562-8508, Japan',
+  rikurosNamba: '3-chōme-2-28 Namba, Chuo Ward, Osaka 542-0076, Japan',
+  okoOkonomiyaki: '2-chōme-4-13 Dotonbori, Chuo Ward, Osaka 542-0071, Japan',
+
+  nambaYasaka: '2-chōme-9-19 Motomachi, Naniwa Ward, Osaka 556-0016, Japan',
+  tsutenkaku: '1-chōme-18-6 Ebisuhigashi, Naniwa Ward, Osaka 556-0002, Japan',
+  mercyVegan: '2-chōme-4-15 Kawarayamachi, Chuo Ward, Osaka 542-0066, Japan',
+  doguyasuji: '14-5 Nanbasennichimae, Chuo Ward, Osaka 542-0075, Japan',
+  dotonboriGlico: '1-chōme-10-4 Dotonbori, Chuo Ward, Osaka 542-0071, Japan',
+  objectOsaka: '1-chōme-9-6 Minamihorie, Nishi Ward, Osaka 550-0015, Japan',
+  paprikaShokudo: '1-chōme-9-9 Shinmachi, Nishi Ward, Osaka 550-0013, Japan',
+
+  shinOsakaStn: '5-chōme-16-1 Nishinakajima, Yodogawa Ward, Osaka 532-0011, Japan',
+  mishimaStn: '16-1 Ichibanchō, Mishima, Shizuoka 411-0036, Japan',
+  chureitoPagoda: '2-chōme-4-1 Asama, Fujiyoshida, Yamanashi 403-0011, Japan',
+  momijiteiHoto: '3067-1 Kawaguchi, Fujikawaguchiko, Yamanashi 401-0304, Japan',
+  oishiPark: '2525-11 Ōishi, Fujikawaguchiko, Yamanashi 401-0305, Japan',
+  lakeBake: '2585-85 Ōishi, Fujikawaguchiko, Yamanashi 401-0305, Japan',
+  oshinoHakkai: '151 Shibokusa, Oshino, Minamitsuru District, Yamanashi 401-0511, Japan',
+  kominkaNakamura: '1163-1 Funatsu, Fujikawaguchiko, Yamanashi 401-0301, Japan',
+  laLuceFuji: '3317 Funatsu, Fujikawaguchiko, Yamanashi 401-0301, Japan',
+  uenoStn: '7-chōme-1-1 Ueno, Taito City, Tokyo 110-0005, Japan',
+  ameyoko: '6-chōme-10 Ueno, Taito City, Tokyo 110-0005, Japan',
+  disneySea: '1-13 Maihama, Urayasu, Chiba 279-8511, Japan',
+  keiseiUeno: '1-60 Uenokoen, Taito City, Tokyo 110-0007, Japan',
+  naritaT2: '1-1 Furugome, Narita, Chiba 282-0004, Japan'
+};
+
+const gmap = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const gdirLeg = (orig, dest, mode = 'transit') =>
+  `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(orig)}&destination=${encodeURIComponent(dest)}&travelmode=${mode}`;
+
+function buildFullDayUrl(route) {
+  if (!route || !route.origin || !route.destination) return null;
+  const wps = (route.waypoints || []).slice(0, 8);
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(route.origin)}&destination=${encodeURIComponent(route.destination)}&travelmode=driving`;
+  if (wps.length) {
+    url += `&waypoints=${wps.map(w => encodeURIComponent(w)).join('|')}`;
+  }
+  return url;
+}
+
+const ITINERARY = [
+  {
+    id: 'd0', day: 'Day 0', date: 'Wed, 9 Dec', city: 'transit',
+    title: 'Chennai → Singapore (Scoot TR 779)',
+    stay: 'Overnight Flight',
+    fullRoute: null,
+    items: [
+      { id: 'd0-1', time: '20:30', title: 'Arrive Chennai Airport (MAA Terminal 2)', desc: 'International check-in for Scoot TR 779. Carry printed visas, passports, physical 1949 IDP, travel insurance PDF, and return ticket copy.', tags: [{t:'Ref: QFDJPN', c:'ticket'}], map: 'Chennai International Airport Terminal 2' },
+      { id: 'd0-2', time: '23:50', title: 'Depart Chennai (TR 779)', desc: '4h 15m flight to Singapore. Pack light snacks/empty water bottle (no meal add-ons booked).', tags: [] }
+    ]
+  },
+  {
+    id: 'd1', day: 'Day 1', date: 'Thu, 10 Dec', city: 'transit',
+    title: 'Singapore 11h Layover → Tokyo Haneda → Sumida-ku Airbnb',
+    stay: '5-12-17 Yahiro, Sumida-ku (Check-in ~02:30 AM on Dec 11)',
+    fullRoute: {
+      origin: 'Tokyo Haneda Airport Terminal 3',
+      destination: STAYS.tokyo1,
+      waypoints: [],
+      mode: 'driving',
+      label: 'Haneda T3 → Sumida-ku Airbnb (Pre-booked Van · Driving Route)'
+    },
+    items: [
+      { id: 'd1-1', time: '06:35', title: 'Land Singapore Changi (Terminal 1)', desc: '11-hour layover! Fill SG Arrival Card online. Store cabin bags at Baggage Storage if heading into the city, or explore Jewel Changi right at T1.', tags: [{t:'Use Grab in Singapore', c:'ticket'}], map: 'Jewel Changi Airport' },
+      { id: 'd1-2', time: '09:00', title: 'Jewel Changi / Little India / Marina Bay', desc: 'HSBC Rain Vortex or quick Grab (~20 min) to Little India for South Indian veg breakfast & lunch.', tags: [{t:'Veg Friendly', c:'veg'}] },
+      { id: 'd1-3', time: '15:30', title: 'Back at Changi T1 for Boarding', desc: 'Complete Visit Japan Web QR if not done yet. Grab veg snacks/sandwiches before boarding.', tags: [] },
+      { id: 'd1-4', time: '17:35', title: 'Depart Singapore → Tokyo Haneda (TR 804)', desc: '6h 25m flight. Arrives Haneda Terminal 3 at 01:00 AM on Dec 11.', tags: [{t:'Ref: QFDJPN', c:'ticket'}] },
+      { id: 'd1-5', time: '01:00+', title: 'Haneda T3 Private Van → Sumida-ku Airbnb (~35 min drive)', desc: 'Pre-booked 10-seater (Ref VVM294928, 90 min free wait). Exit T3 → Left → Tully\'s Coffee → Elevator to 1F → Main Door → Walk to end & message driver on Klook.', tags: [{t:'Ref: VVM294928', c:'ticket'}, {t:'Notify Host of ~2:30 AM Check-in', c:'warn'}], map: STAYS.tokyo1 },
+      { id: 'd1-end', time: '02:30', anchor: true, title: 'Arrive Stay: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'Tokyo Base #1 (Dec 10–14). Rest up for a relaxed morning start!', map: STAYS.tokyo1 }
+    ]
+  },
+  {
+    id: 'd2', day: 'Day 2', date: 'Fri, 11 Dec', city: 'tokyo',
+    title: 'Tokyo Central: Tokyo Station → Ginza North-to-South (Itoya, Uniqlo+GU, Onitsuka, Tsuboyaki-imo) & Tokyo Tower',
+    stay: '5-12-17 Yahiro, Sumida-ku (Night 2 of 4)',
+    fullRoute: {
+      origin: STAYS.tokyo1,
+      destination: STAYS.tokyo1,
+      waypoints: [
+        PLACES.tokyoStn,
+        PLACES.itoyaGinza,
+        PLACES.marronnierGinza,
+        PLACES.onitsukaRed,
+        PLACES.tsuboyakiImo,
+        PLACES.tokyoTower,
+        PLACES.komedaIs
+      ],
+      mode: 'walking',
+      label: 'Full-Day Pinned Loop (Yahiro Airbnb → Tokyo Stn → Itoya → Uniqlo+GU → Onitsuka → Tsuboyaki-imo → Tokyo Tower → Komeda Is → Airbnb)'
+    },
+    items: [
+      { id: 'd2-start', time: '10:30', anchor: true, title: 'Start: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'Set up Suica on iPhone Apple Wallet or buy physical Welcome Suica/Suica at Yahiro / Oshiage Station.', map: STAYS.tokyo1 },
+      { transit: '🚇 Walk 5m to Yahiro Stn → Keisei Oshiage Line / Toei Asakusa Line to Nihombashi → Ginza/Marunouchi Line to Tokyo Station (~32 min)', leg: [STAYS.tokyo1, PLACES.tokyoStn, 'transit'] },
+      { id: 'd2-1', time: '11:15', title: 'Tokyo Station Marunouchi & Lunch at T\'s Tantan', desc: 'Admire the red-brick Marunouchi facade & grab Eki stamps. Early lunch at T\'s Tantan (inside JR Tokyo Station Keiyo Street — 100% vegan golden sesame & yuzu ramen!).', tags: [{t:'100% Vegan · No Dashi', c:'veg'}], map: PLACES.tokyoStn },
+      { transit: '🚶 Walk south to Ginza 2-chome (~10 min / 800 m)', leg: [PLACES.tokyoStn, PLACES.itoyaGinza, 'walking'] },
+      { id: 'd2-2', time: '12:50', title: 'G.Itoya Stationery (12 Floors, 2-7-15 Ginza) & 3COINS', desc: 'Start at the north end of Ginza for fountain pens, Japanese notebooks, origami paper & Goshuin stamp books.', tags: [], map: PLACES.itoyaGinza },
+      { transit: '🚶 Walk 3 mins south to Ginza 3-chome (~250 m)', leg: [PLACES.itoyaGinza, PLACES.marronnierGinza, 'walking'] },
+      { id: 'd2-3', time: '13:45', title: 'Uniqlo + GU Flagship (Marronnier Gate Ginza 2, 3-2-1 Ginza)', desc: 'Both brands in the exact same building! UNIQLO TOKYO spans 1F–4F and GU is right upstairs on 5F. Tax-free counter inside.', tags: [{t:'Same Building (1F–5F)', c:'ticket'}, {t:'Carry Passport', c:'warn'}], map: PLACES.marronnierGinza },
+      { transit: '🚶 Walk 5 mins south down Chuo-dori to Ginza 4-chome (~400 m)', leg: [PLACES.marronnierGinza, PLACES.onitsukaRed, 'walking'] },
+      { id: 'd2-4', time: '14:45', title: 'Onitsuka Tiger Ginza Red & Yellow Concept Stores', desc: 'Explore Mexico 66 & Nippon Made sneakers at Ginza Red Concept Store (4-5-1 Ginza) and nearby Yellow Concept Store (5-6-2 Ginza).', tags: [{t:'Tax-Free Available', c:'ticket'}], map: PLACES.onitsukaRed },
+      { transit: '🚶 Walk 5 mins south down Chuo-dori to Ginza 7-chome (~400 m)', leg: [PLACES.onitsukaRed, PLACES.tsuboyakiImo, 'walking'] },
+      { id: 'd2-5', time: '15:30', title: 'Snack: Ginza Tsuboyaki-imo (7-6-4 Ginza · Claypot Sweet Potato)', desc: 'Slow-roasted in charcoal claypots — caramel-sweet, 100% naturally vegan & zero dashi! Positioned right next to Shimbashi Station for your Tokyo Tower hop.', tags: [{t:'100% Vegan · No Dashi', c:'veg'}], map: PLACES.tsuboyakiImo },
+      { transit: '🚇 Walk 5m to Shimbashi / Uchisaiwaicho Stn → Toei Mita Line to Onarimon + 6m walk (~18 min)', leg: [PLACES.tsuboyakiImo, PLACES.tokyoTower, 'transit'] },
+      { id: 'd2-6', time: '16:30', title: 'Tokyo Tower & Zojo-ji Temple Twilight Views', desc: 'See Tokyo Tower glowing orange right after sunset (~16:30) from Zojo-ji Temple & Shiba Park. ✨ Dec Christmas Illuminations nearby: Marunouchi Illumination (4–11 PM) & Roppongi Hills Illumination (5–10 PM)!', tags: [], map: PLACES.tokyoTower },
+      { transit: '🚇 Toei Mita Line (Onarimon → Hibiya) + Hibiya Line (Hibiya → Higashi-Ginza) (~16 min)', leg: [PLACES.tokyoTower, PLACES.komedaIs, 'transit'] },
+      { id: 'd2-7', time: '18:30', title: 'Dinner: Komeda Is (Higashi-Ginza) + Cremia Soft-Serve', desc: '100% plant-based Japanese café (vegan burgers, katsu sandos & shiro-noir pancakes). Grab a Hokkaido Cremia cone at nearby Excelsior Caffé!', tags: [{t:'100% Vegan Dinner', c:'veg'}], map: PLACES.komedaIs },
+      { transit: '🚇 Toei Asakusa Line (Higashi-Ginza → Oshiage) + Keisei Oshiage Line (1 stop → Yahiro) + 5m walk (~26 min)', leg: [PLACES.komedaIs, STAYS.tokyo1, 'transit'] },
+      { id: 'd2-end', time: '20:30', anchor: true, title: 'Return Stay: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'End of Day 2.', map: STAYS.tokyo1 }
+    ]
+  },
+  {
+    id: 'd3', day: 'Day 3', date: 'Sat, 12 Dec', city: 'tokyo',
+    title: 'West Tokyo: Meiji Shrine, Harajuku Reel Picks (Zero-Backtrack), Shibuya Sky (14:40) & Shinjuku',
+    stay: '5-12-17 Yahiro, Sumida-ku (Night 3 of 4)',
+    fullRoute: {
+      origin: STAYS.tokyo1,
+      destination: STAYS.tokyo1,
+      waypoints: [
+        PLACES.meijiJingu,
+        PLACES.caspace,
+        PLACES.jangaraHarajuku,
+        PLACES.hpHarajuku,
+        PLACES.kiddyLand,
+        PLACES.shibuyaSky,
+        PLACES.masakaShibuya,
+        PLACES.omoideYokocho
+      ],
+      mode: 'walking',
+      label: 'Full-Day Pinned Loop (Yahiro Airbnb → Meiji Jingu → Cas:pace → Jangara → HP & Kiddy Land → Shibuya Sky → Shinjuku → Airbnb)'
+    },
+    items: [
+      { id: 'd3-start', time: '08:30', anchor: true, title: 'Start: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'Leave by 08:35 AM to reach Meiji Jingu by 09:25 AM.', map: STAYS.tokyo1 },
+      { transit: '🚇 Walk 5m to Yahiro Stn → Keisei/Asakusa Line to Shimbashi → JR Yamanote Line to Harajuku (~48 min)', leg: [STAYS.tokyo1, PLACES.meijiJingu, 'transit'] },
+      { id: 'd3-1', time: '09:25', title: 'Meiji Jingu Shrine (Reel #1)', desc: 'Walk beneath towering cedar trees to Tokyo\'s grandest Shinto shrine. Great spot to get your Goshuin stamp!', tags: [], map: PLACES.meijiJingu },
+      { transit: '🚶 Walk across Harajuku Station into Takeshita Street (~6 min / 450 m)', leg: [PLACES.meijiJingu, PLACES.caspace, 'walking'] },
+      { id: 'd3-2', time: '10:25', title: 'Takeshita Street & Cas:pace Harajuku (Reel #2 & #4)', desc: 'Stroll Takeshita-dori\'s boutiques and stop by Cas:pace (3-24-3 Jingumae) for minimalist art phone cases.', tags: [{t:'Reel Picks Added', c:'ticket'}], map: PLACES.caspace },
+      { transit: '🚶 Walk 4 mins back toward Harajuku Station / Jingumae 1-chome (~300 m)', leg: [PLACES.caspace, PLACES.jangaraHarajuku, 'walking'] },
+      { id: 'd3-3', time: '11:30', title: 'Early Lunch: Vegan Bistro Jangara (1-13-21 Jingumae)', desc: 'Beat the Saturday noon line! 100% vegan creamy tonkotsu-style ramen & rice bowls right before walking south toward Omotesando & Shibuya.', tags: [{t:'100% Vegan · Shortlisted', c:'veg'}], map: PLACES.jangaraHarajuku },
+      { transit: '🚶 Walk south down Meiji-dori to Jingumae 6-chome / Omotesando (~7 min / 550 m)', leg: [PLACES.jangaraHarajuku, PLACES.hpHarajuku, 'walking'] },
+      { id: 'd3-4', time: '12:45', title: 'Harry Potter Shop Harajuku & Kiddy Land (Reel #3 & #5)', desc: 'Harry Potter Shop (6-31-17 Jingumae — wands, MinaLima art & Butterbeer) + Kiddy Land (6-1-9 Jingumae — 5 floors of Sanrio/Hello Kitty, Ghibli & Chiikawa, Tax-Free!). (Note: Reel #7 Maisen Aoyama skipped as it\'s pork tonkatsu.)', tags: [{t:'Reel Picks · Tax-Free @ Kiddy Land', c:'ticket'}], map: PLACES.kiddyLand },
+      { transit: '🚶 Walk straight down Cat Street to Hachiko & Shibuya Scramble Square (~12 min / 950 m)', leg: [PLACES.kiddyLand, PLACES.shibuyaSky, 'walking'] },
+      { id: 'd3-5', time: '14:15', title: 'Hachiko Statue, Shibuya Crossing & SHIBUYA SKY (14:40 Entry)', desc: 'Quick photo at Hachiko & Scramble Crossing, then head to 14F Shibuya Scramble Square for your 14:40–14:59 entry window. Stay for the ~16:30 sunset!', tags: [{t:'Ref: KLOOK-20261128-6CZ8', c:'ticket'}, {t:'PHYSICAL PASSPORTS REQUIRED!', c:'warn'}], map: PLACES.shibuyaSky },
+      { transit: '🚶 Walk to Shibuya PARCO B1F (~10 min / 750 m)', leg: [PLACES.shibuyaSky, PLACES.masakaShibuya, 'walking'] },
+      { id: 'd3-6', time: '17:45', title: 'Dinner: Vegan Izakaya Masaka (Shibuya PARCO B1F)', desc: 'Famous for crispy vegan karaage & gyoza! ✨ Bonus (5–10 PM, Dec 11–27): Walk 4 mins outside Shibuya PARCO to see the Shibuya Blue Cave (Ao no Dokutsu) — 500,000 blue Christmas lights!', tags: [{t:'100% Vegan · Shortlisted', c:'veg'}], map: PLACES.masakaShibuya },
+      { transit: '🚇 JR Yamanote Line (Shibuya → Shinjuku, 7 min) + 5m walk (~14 min)', leg: [PLACES.masakaShibuya, PLACES.omoideYokocho, 'transit'] },
+      { id: 'd3-7', time: '19:30', title: 'Shinjuku Night Walk (or Optional Daikoku PA Car Tour)', desc: 'See 3D Cat Billboard, Godzilla Head (Hotel Gracery), Omoide Yokocho & Golden Gai. (If doing Daikoku PA car meet, join a pre-booked private car tour from Shinjuku.)', tags: [{t:'Daikoku PA = Optional Car Tour', c:'warn'}], map: PLACES.omoideYokocho },
+      { transit: '🚇 JR Chuo Line (Shinjuku → Asakusabashi) + Toei Asakusa / Keisei Line to Yahiro (~42 min)', leg: [PLACES.omoideYokocho, STAYS.tokyo1, 'transit'] },
+      { id: 'd3-end', time: '21:30', anchor: true, title: 'Return Stay: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'End of Day 3.', map: STAYS.tokyo1 }
+    ]
+  },
+  {
+    id: 'd4', day: 'Day 4', date: 'Sun, 13 Dec', city: 'tokyo',
+    title: 'Asakusa Street Food Crawl, Akihabara (Yodobashi + Donki) & Luggage Ship',
+    stay: '5-12-17 Yahiro, Sumida-ku (Night 4 of 4)',
+    fullRoute: {
+      origin: STAYS.tokyo1,
+      destination: STAYS.tokyo1,
+      waypoints: [
+        PLACES.sensoji,
+        PLACES.kagetsudo,
+        PLACES.age3Asakusa,
+        PLACES.yodobashiAkiba,
+        PLACES.donkiAkiba
+      ],
+      mode: 'walking',
+      label: 'Full-Day Pinned Loop (Yahiro Airbnb → Asakusa Crawl → Yodobashi & Donki Akiba → Airbnb)'
+    },
+    items: [
+      { id: 'd4-start', time: '09:00', anchor: true, title: 'Start: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'Super short hop to Asakusa this morning!', map: STAYS.tokyo1 },
+      { transit: '🚇 Walk 5m to Yahiro Stn → Keisei Oshiage Line / Toei Asakusa Line to Asakusa Stn (~16 min)', leg: [STAYS.tokyo1, PLACES.sensoji, 'transit'] },
+      { id: 'd4-1', time: '09:30', title: 'Senso-ji Temple, Kaminarimon Gate & Sumida Riverside', desc: 'Stroll Nakamise-dori, draw a ¥100 Omikuji fortune slip, and snap Tokyo Skytree across the Sumida River.', tags: [], map: PLACES.sensoji },
+      { transit: '🚶 Walk 2 mins to Nishi-Sando entrance (~150 m)', leg: [PLACES.sensoji, PLACES.kagetsudo, 'walking'] },
+      { id: 'd4-2', time: '10:45', title: 'Asakusa Street Food Crawl (Preferred Stops Filtered for Veg!)', desc: '• Asakusa Kagetsudo (2-7-13 Asakusa): Famous crispy-fluffy Jumbo Melonpan & Ice Cream Melonpan (Dairy/Eggs OK!).\n• Hokkaido Milk Bar (2-7-13 Asakusa, right next door): Creamy Hokkaido milk soft-serve & milk flight.\n• Ginkado Asakusa (nearby in Asakusa): Fresh strawberry & custard daifuku mochi.\n• Age.3 Asakusa (2-7-22 Asakusa): Fried Creme Brulee / Whipped Cream / Egg Salad sandos (skip meat/fish ones).\n• Mille Mele (crispy apple pie) & Chacha Futatsume (Matcha Mont Blanc — dairy/eggs OK!).\n• Savory Vegan Lunch Option: Asakusa Ramen Yoroiya (1-36-7 Asakusa — Vege Project certified Vegan Ramen ¥1,250, cash/PayPay!).\n• ⚠️ SKIP Asakusa Anshinya (Taiwanese fried chicken specialty!).', tags: [{t:'Dairy/Eggs OK · No Dashi', c:'veg'}, {t:'Skip Anshinya (Chicken)', c:'danger'}], map: PLACES.age3Asakusa },
+      { transit: '🚇 Tsukuba Express (Asakusa → Akihabara, 4 min!) or Tokyo Metro Ginza Line via Ueno (~16 min)', leg: [PLACES.age3Asakusa, PLACES.yodobashiAkiba, 'transit'] },
+      { id: 'd4-3', time: '14:00', title: 'Akihabara: Yodobashi Camera (Yodobashi-Akiba) & Anime Streets', desc: 'Explore the 9-floor Yodobashi-Akiba flagship right outside the station (Seiko watches, ReFa hair dryers, cameras, gadgets — Tax-Free!).', tags: [{t:'Carry Passport for Tax-Free', c:'ticket'}], map: PLACES.yodobashiAkiba },
+      { transit: '🚶 Walk 4 mins down Chuo-dori (~300 m)', leg: [PLACES.yodobashiAkiba, PLACES.donkiAkiba, 'walking'] },
+      { id: 'd4-4', time: '16:30', title: 'Don Quijote Akihabara (Skincare, Shupatto & KitKats)', desc: 'Stock up on Shupatto bags, Pon Pon dry shampoo, Biore UV, Fino hair mask, Melano CC, Biodance/Medicube masks & regional KitKats.', tags: [{t:'Tax-Free Counter', c:'ticket'}], map: PLACES.donkiAkiba },
+      { transit: '🚇 JR Sobu Line (Akihabara → Asakusabashi) + Toei Asakusa / Keisei Line to Yahiro (~24 min)', leg: [PLACES.donkiAkiba, STAYS.tokyo1, 'transit'] },
+      { id: 'd4-5', time: '19:00', title: 'Ship Big Suitcases to Kyoto (Yamato Takkyubin near Yahiro)', desc: 'Pack a 2-day backpack for Takayama. Drop large bags at nearest Yamato counter / 7-Eleven addressed to your Kyoto Airbnb (739-3 Sumizomecho, Fushimi-ku) or Yamato Kyoto Station Hachijo Counter.', tags: [{t:'Smart Logistics', c:'warn'}], map: STAYS.tokyo1 },
+      { id: 'd4-end', time: '20:30', anchor: true, title: 'Return Stay: 5-chōme-12-17 Yahiro, Sumida-ku', desc: '✨ Bonus: Tokyo Skytree Dream Christmas lights run 5:30–10 PM right near your Sumida-ku stay! Pack light for morning Shinkansen.', map: STAYS.tokyo1 }
+    ]
+  },
+  {
+    id: 'd5', day: 'Day 5', date: 'Mon, 14 Dec', city: 'takayama',
+    title: 'Tokyo → Nagoya → Takayama (Visai Vegan Ramen, Old Town & Suzuya)',
+    stay: 'KOKO HOTEL Hida Takayama (2-51 Hatsudamachi · Night 1 of 2)',
+    fullRoute: {
+      origin: PLACES.takayamaStn,
+      destination: STAYS.takayama,
+      waypoints: [
+        STAYS.takayama,
+        PLACES.visaiRamen,
+        PLACES.sanmachiSuji,
+        PLACES.suzuyaTakayama
+      ],
+      mode: 'walking',
+      label: 'Takayama Arrival Loop (Takayama Stn → KOKO Hotel → Visai Ramen → Sanmachi Suji → Suzuya → Hotel)'
+    },
+    items: [
+      { id: 'd5-start', time: '08:00', anchor: true, title: 'Check Out: 5-chōme-12-17 Yahiro, Sumida-ku', desc: 'Depart by 08:05 AM with your 2-day Takayama backpacks.', map: STAYS.tokyo1 },
+      { transit: '🚇 Keisei/Asakusa Line (Yahiro → Nihombashi) + Tozai/Marunouchi Line to Tokyo Station (~35 min)', leg: [STAYS.tokyo1, PLACES.tokyoStn, 'transit'] },
+      { id: 'd5-1', time: '09:00', title: 'Shinkansen: Tokyo → Nagoya (~1h 35m)', desc: 'Board your booked Klook Shinkansen to reach Nagoya by ~11:05 AM latest. Sit on RIGHT side (Seat E) for Mt. Fuji views!', tags: [{t:'Booked on Klook', c:'ticket'}], map: PLACES.tokyoStn },
+      { id: 'd5-2', time: '11:10', title: 'Nagoya Station: Print Hida 9 Paper Tickets', desc: 'Scan QR / enter collection code 09992038400 (plus 2nd pair\'s code) at JR ticket machine. Grab kombu/ume onigiri for the train!', tags: [{t:'Code: 09992038400', c:'ticket'}, {t:'Platform 11', c:'warn'}], map: PLACES.nagoyaStn },
+      { transit: '🚄 JR Limited Express Hida 9: Nagoya (11:43) → Takayama (14:14) (2h 31m)', leg: [PLACES.nagoyaStn, PLACES.takayamaStn, 'transit'] },
+      { id: 'd5-3', time: '14:14', title: 'Arrive Takayama Station & Drop Bags at KOKO Hotel', desc: 'Exit Takayama Station East Exit and walk ~5 mins (400 m) to KOKO HOTEL Hida Takayama (2-51 Hatsudamachi).', tags: [], map: STAYS.takayama },
+      { transit: '🚶 Walk 6 mins to Visai Ramen before 16:00 Last Order (~450 m)', leg: [STAYS.takayama, PLACES.visaiRamen, 'walking'] },
+      { id: 'd5-4', time: '14:45', title: 'Late Lunch: Visai Ramen (100% Vegan · Afternoon Only!)', desc: '5-15-3 Hanasatomachi. Open Mon 12:00–17:00 (Last Order 16:00 — NOT open for evening dinner!). Rich vegan spicy tantan & clear soy ramen.', tags: [{t:'100% Vegan · L.O. 16:00', c:'veg'}], map: PLACES.visaiRamen },
+      { transit: '🚶 Walk east into Sanmachi Suji Old Town (~8 min / 650 m)', leg: [PLACES.visaiRamen, PLACES.sanmachiSuji, 'walking'] },
+      { id: 'd5-5', time: '15:45', title: 'Explore Sanmachi Suji (Preserved Edo Old Town)', desc: 'Wooden merchant houses, Nakabashi Red Bridge, sake breweries (¥300–¥500 tastings), and Koma Coffee (edible cookie-cup coffee from your Foods tab!). Shops close ~17:00.', tags: [], map: PLACES.sanmachiSuji },
+      { transit: '🚶 Walk 5 mins north to Suzuya (~400 m)', leg: [PLACES.sanmachiSuji, PLACES.suzuyaTakayama, 'walking'] },
+      { id: 'd5-6', time: '18:00', title: 'Dinner: Suzuya (Vegan Hot Pot · Final Entry 19:30)', desc: '24 Hanakawamachi. Open Monday evenings (17:00–21:00, last entry 19:30; closed Tuesdays). Famous for their hearty vegetarian/vegan hot pot — show No-Dashi card!', tags: [{t:'Open Mon Dinner · No Dashi Option', c:'veg'}], map: PLACES.suzuyaTakayama },
+      { transit: '🚶 Walk back to KOKO HOTEL (~7 min / 550 m)', leg: [PLACES.suzuyaTakayama, STAYS.takayama, 'walking'] },
+      { id: 'd5-end', time: '19:45', anchor: true, title: 'Return Stay: KOKO HOTEL Hida Takayama', desc: 'End of Day 5.', map: STAYS.takayama }
+    ]
+  },
+  {
+    id: 'd6', day: 'Day 6', date: 'Tue, 15 Dec', city: 'takayama',
+    title: 'Shirakawa-go UNESCO Village Day Trip',
+    stay: 'KOKO HOTEL Hida Takayama (2-51 Hatsudamachi · Night 2 of 2)',
+    fullRoute: {
+      origin: STAYS.takayama,
+      destination: STAYS.takayama,
+      waypoints: [
+        PLACES.takayamaStn,
+        PLACES.shirakawago,
+        PLACES.faloCoffee,
+        PLACES.royalNanHouse
+      ],
+      mode: 'driving',
+      label: 'Full-Day Pinned Loop (KOKO Hotel → Bus Center → Shirakawa-go → Falo Coffee → Royal Nan House → Hotel)'
+    },
+    items: [
+      { id: 'd6-start', time: '08:00', anchor: true, title: 'Start: KOKO HOTEL Hida Takayama', desc: 'Dress in warm layers & grippy shoes for snow/ice in Shirakawa-go.', map: STAYS.takayama },
+      { transit: '🚶 Walk to Takayama Station / Nohi Bus Center (~5 min / 400 m)', leg: [STAYS.takayama, PLACES.takayamaStn, 'walking'] },
+      { id: 'd6-1', time: '08:15', title: 'Pack Konbini Breakfast & Veg Lunch at Takayama Station', desc: 'Grab coffee, egg sandos, kombu/ume onigiri & snacks at the konbini right next to Nohi Bus Center — Shirakawa-go has virtually NO dashi-free restaurants!', tags: [{t:'Pack Lunch/Snacks!', c:'warn'}], map: PLACES.takayamaStn },
+      { transit: '🚌 Nohi Highway Bus: Takayama Nohi Bus Center (08:50/09:00) → Shirakawa-go (~50 min)', leg: [PLACES.takayamaStn, PLACES.shirakawago, 'transit'] },
+      { id: 'd6-2', time: '09:50', title: 'Explore Shirakawa-go Gassho-zukuri Village', desc: 'Cross Deai Bridge, visit Wada House, and take the shuttle/walk up to Shiroyama Viewpoint for the iconic thatched-roof panorama.', tags: [{t:'Pre-Book Bus!', c:'warn'}], map: PLACES.shirakawago },
+      { transit: '🚌 Nohi Highway Bus: Shirakawa-go (~14:30) → Takayama Nohi Bus Center (~50 min)', leg: [PLACES.shirakawago, PLACES.takayamaStn, 'transit'] },
+      { transit: '🚶 Walk east to Falo Coffee Brewers (~11 min / 850 m)', leg: [PLACES.takayamaStn, PLACES.faloCoffee, 'walking'] },
+      { id: 'd6-3', time: '15:40', title: 'Afternoon Coffee & Warm-Up: Falo Coffee Brewers', desc: '45-3 Kamiichinomachi (open Tuesdays until 17:00/18:00; closed Wed!). Oat/soy flat whites, vegan muffins & granola bowls.', tags: [{t:'Open Tue · Veg Cafe', c:'veg'}], map: PLACES.faloCoffee },
+      { transit: '🚶 Walk back toward Takayama Station to Royal Nan House (~10 min / 800 m)', leg: [PLACES.faloCoffee, PLACES.royalNanHouse, 'walking'] },
+      { id: 'd6-4', time: '18:00', title: 'Tuesday Dinner: Royal Nan House (Indian Veg · Open Daily)', desc: '6-18 Hanasatomachi (open Tue 17:00–21:30). Important catch: Ramen Kamon, Suzuya, and Ebisu Soba are ALL closed on Tuesdays! Royal Nan House is 5 mins from KOKO Hotel with hearty paneer curries, garlic cheese naan & veg momos.', tags: [{t:'Verified Open Tue Dinner!', c:'veg'}], map: PLACES.royalNanHouse },
+      { transit: '🚶 Walk back to KOKO HOTEL (~5 min / 400 m)', leg: [PLACES.royalNanHouse, STAYS.takayama, 'walking'] },
+      { id: 'd6-end', time: '19:45', anchor: true, title: 'Return Stay: KOKO HOTEL Hida Takayama', desc: 'End of Day 6.', map: STAYS.takayama }
+    ]
+  },
+  {
+    id: 'd7', day: 'Day 7', date: 'Wed, 16 Dec', city: 'kyoto',
+    title: 'Takayama Morning Markets, Jinya & Soba → Direct Train to Kyoto + Uno Ramen',
+    stay: '739-3 Sumizomecho, Fushimi-ku, Kyoto (Night 1 of 3)',
+    fullRoute: {
+      origin: STAYS.takayama,
+      destination: PLACES.takayamaStn,
+      waypoints: [
+        PLACES.miyagawaMarket,
+        PLACES.kusakabeMuseum,
+        PLACES.sakurayamaShrine,
+        PLACES.ebisuSoba,
+        PLACES.takayamaJinya
+      ],
+      mode: 'walking',
+      label: 'Takayama Morning Walk (KOKO Hotel → Miyagawa Market → Museum → Shrine → Ebisu Soba → Takayama Jinya → Stn)'
+    },
+    items: [
+      { id: 'd7-start', time: '08:15', anchor: true, title: 'Check Out: KOKO HOTEL Hida Takayama', desc: 'Leave backpacks at KOKO Hotel front desk until 14:45.', map: STAYS.takayama },
+      { transit: '🚶 Walk east to Miyagawa River (~8 min / 650 m)', leg: [STAYS.takayama, PLACES.miyagawaMarket, 'walking'] },
+      { id: 'd7-1', time: '08:30', title: 'Miyagawa Morning Market', desc: 'Stroll the riverside stalls for Hida apples, Japanese pickles, warm snacks & crafts.', tags: [], map: PLACES.miyagawaMarket },
+      { transit: '🚶 Walk north along river to Kusakabe Folk Museum (~6 min / 450 m)', leg: [PLACES.miyagawaMarket, PLACES.kusakabeMuseum, 'walking'] },
+      { id: 'd7-2', time: '10:00', title: 'Kusakabe Folk Museum (Opens 10:00) & Sakurayama Hachimangu', desc: 'Open Wed–Mon 10:00–16:00. Explore the grand Meiji-era merchant residence and nearby hillside shrine + festival float hall.', tags: [], map: PLACES.sakurayamaShrine },
+      { transit: '🚶 Walk south to Ebisu Soba (~10 min / 800 m)', leg: [PLACES.sakurayamaShrine, PLACES.ebisuSoba, 'walking'] },
+      { id: 'd7-3', time: '12:00', title: 'Lunch: Ebisu Soba (46 Kamininomachi · Dedicated Vegan Menu!)', desc: 'Open Wed 11:00–14:30 (arrive by noon before handmade soba sells out!). Historic 1898 shop with mushroom & kelp broth — zero fish dashi. (Backup: Ramen Kamon 2-19 Honmachi is also open Wed 11:00–14:30!)', tags: [{t:'Kombu/Mushroom Broth', c:'veg'}], map: PLACES.ebisuSoba },
+      { transit: '🚶 Walk 5 mins southwest across Nakabashi Bridge to Takayama Jinya (~400 m)', leg: [PLACES.ebisuSoba, PLACES.takayamaJinya, 'walking'] },
+      { id: 'd7-3b', time: '13:15', title: 'Takayama Jinya (Historic Edo Government House)', desc: 'Listed in your Itinerary tab! Open daily in Dec 08:45–16:30 (¥440). Walk through tatami halls & the 400-year-old rice storehouse.', tags: [{t:'From Sheet Itinerary', c:'ticket'}], map: PLACES.takayamaJinya },
+      { transit: '🚶 Pick up bags at KOKO Hotel → Walk to Takayama Station (~12 min total)', leg: [PLACES.takayamaJinya, PLACES.takayamaStn, 'walking'] },
+      { id: 'd7-4', time: '15:00', title: 'Takayama Station: Print Hida 36 Paper Tickets', desc: 'Use collection codes 09992020233 & 09992050182 at the JR ticket machine.', tags: [{t:'Codes: 09992020233 / 09992050182', c:'ticket'}], map: PLACES.takayamaStn },
+      { transit: '🚄 JR Limited Express Hida 36: Takayama (15:34) → Kyoto (19:17) (3h 43m direct!)', leg: [PLACES.takayamaStn, PLACES.kyotoStn, 'transit'] },
+      { id: 'd7-5', time: '19:25', title: 'Dinner Right Inside Kyoto Station: Uno Ramen (10F) or MERCY', desc: 'Collect forwarded bags from Yamato Kyoto Station Hachijo Counter (open till 21:00), then take the south elevator to 10F Kyoto Ramen Koji for Uno Ramen (100% vegan soy milk ramen, open daily till 22:00!). Backup: MERCY Vegan Factory Kyoto Station (10m walk, open Wed till 22:00).', tags: [{t:'From Sheet · 100% Vegan', c:'veg'}, {t:'Ref: BFQ454009', c:'ticket'}], map: PLACES.unoRamenKyoto },
+      { transit: '🚇 JR Nara Line (Kyoto → JR Fujinomori, 9 min) + 6m walk, OR Keihan Line (Tofukuji → Sumizome) (~18 min)', leg: [PLACES.kyotoStn, STAYS.kyoto, 'transit'] },
+      { id: 'd7-end', time: '20:45', anchor: true, title: 'Check-in: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Kyoto Base (Dec 16–19). Steps from Sumizome Station!', map: STAYS.kyoto }
+    ]
+  },
+  {
+    id: 'd8', day: 'Day 8', date: 'Thu, 17 Dec', city: 'kyoto',
+    title: 'Kyoto: Veg Out, Nishiki Market, Kyoto Engine Ramen, Kiyomizu-dera & Pizza Strada Gion',
+    stay: '739-3 Sumizomecho, Fushimi-ku, Kyoto (Night 2 of 3)',
+    fullRoute: {
+      origin: STAYS.kyoto,
+      destination: STAYS.kyoto,
+      waypoints: [
+        PLACES.vegOutKyoto,
+        PLACES.nishikiMarket,
+        PLACES.kyotoEngineRamen,
+        PLACES.kiyomizudera,
+        PLACES.yasakaPagoda,
+        PLACES.pizzaStradaGion
+      ],
+      mode: 'walking',
+      label: 'Full-Day Pinned Loop (Fushimi Airbnb → Veg Out → Nishiki → Engine Ramen → Kiyomizu → Pizza Strada → Airbnb)'
+    },
+    items: [
+      { id: 'd8-start', time: '08:40', anchor: true, title: 'Start: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Walk 2 mins to Sumizome Station (Keihan Main Line).', map: STAYS.kyoto },
+      { transit: '🚇 Keihan Main Line (Sumizome → Shichijo, ~11 min) + 3m walk along Kamo River (~16 min)', leg: [STAYS.kyoto, PLACES.vegOutKyoto, 'transit'] },
+      { id: 'd8-1', time: '09:05', title: 'Breakfast: Veg Out (Kamo River View)', desc: '100% vegan organic café overlooking the Kamo River — shortlisted on your sheet!', tags: [{t:'100% Vegan · Shortlisted', c:'veg'}], map: PLACES.vegOutKyoto },
+      { transit: '🚇 Keihan Main Line (Shichijo → Gion-Shijo, 3 min) + walk across bridge to Nishiki (~12 min)', leg: [PLACES.vegOutKyoto, PLACES.nishikiMarket, 'transit'] },
+      { id: 'd8-2', time: '10:30', title: 'Nishiki Market ("Kyoto\'s Kitchen")', desc: 'Sample soy milk donuts, roasted chestnuts, matcha sweets & Japanese pickles (skip tamagoyaki/takoyaki due to dashi).', tags: [{t:'Watch for Dashi', c:'warn'}], map: PLACES.nishikiMarket },
+      { transit: '🚶 Walk 4 mins north into Nakagyo-ku (~300 m)', leg: [PLACES.nishikiMarket, PLACES.kyotoEngineRamen, 'walking'] },
+      { id: 'd8-3', time: '12:00', title: 'Lunch: Kyoto Engine Ramen (Opens 12:00 PM)', desc: 'Order the famous KYOTO BEANing Vegan Ramen (creamy edamame-soy-rice broth) or ZESTY Spicy Vegan Ramen — 100% dashi-free!', tags: [{t:'Requested · 100% Vegan Ramen', c:'veg'}], map: PLACES.kyotoEngineRamen },
+      { transit: '🚌 City Bus 207 from Shijo Kawaramachi → Kiyomizu-michi (~15 min) + 10m uphill walk (~25 min)', leg: [PLACES.kyotoEngineRamen, PLACES.kiyomizudera, 'transit'] },
+      { id: 'd8-4', time: '13:45', title: 'Kiyomizu-dera → Sannenzaka & Ninenzaka Lanes', desc: 'Panoramic wooden temple terrace over Kyoto, then wander down preserved historic stone lanes.', tags: [], map: PLACES.kiyomizudera },
+      { transit: '🚶 Walk downhill through Ninenzaka & Ishibe-koji to Yasaka Pagoda & Gion (~15 min / 1.1 km)', leg: [PLACES.kiyomizudera, PLACES.yasakaPagoda, 'walking'] },
+      { id: 'd8-5', time: '16:15', title: 'Yasaka Pagoda, Yasaka Shrine & Gion Hanamikoji', desc: 'Catch golden hour/dusk lanterns lighting up Higashiyama & Gion.', tags: [], map: PLACES.yasakaPagoda },
+      { transit: '🚶 Walk 6 mins south of Shijo-dori in Gion (~450 m)', leg: [PLACES.yasakaPagoda, PLACES.pizzaStradaGion, 'walking'] },
+      { id: 'd8-6', time: '18:00', title: 'Dinner: Pizza Strada Kyoto Gion', desc: 'Wood-fired Neapolitan pizza in Gion (557-6 Komatsucho)! Order Margherita, Marinara, or Quattro Formaggi (dairy OK, zero dashi).', tags: [{t:'Requested · Dairy OK / No Dashi', c:'veg'}], map: PLACES.pizzaStradaGion },
+      { transit: '🚇 Walk 7m to Gion-Shijo Stn → Keihan Main Line direct to Sumizome (~14 min) + 2m walk (~23 min)', leg: [PLACES.pizzaStradaGion, STAYS.kyoto, 'transit'] },
+      { id: 'd8-end', time: '20:15', anchor: true, title: 'Return Stay: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Direct Keihan ride straight home!', map: STAYS.kyoto }
+    ]
+  },
+  {
+    id: 'd9', day: 'Day 9', date: 'Fri, 18 Dec', city: 'kyoto',
+    title: 'Kyoto: Arashiyama Bamboo Grove, Shigetsu Shojin Ryori & teamLab Biovortex',
+    stay: '739-3 Sumizomecho, Fushimi-ku, Kyoto (Night 3 of 3)',
+    fullRoute: {
+      origin: STAYS.kyoto,
+      destination: STAYS.kyoto,
+      waypoints: [
+        PLACES.arashiyamaBamboo,
+        PLACES.tenryuji,
+        PLACES.kinkakuji,
+        PLACES.teamlabKyoto
+      ],
+      mode: 'walking',
+      label: 'Full-Day Pinned Loop (Fushimi Airbnb → Arashiyama → Tenryu-ji/Shigetsu → Kinkaku-ji → teamLab → Airbnb)'
+    },
+    items: [
+      { id: 'd9-start', time: '07:05', anchor: true, title: 'Start: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Early start to beat tour crowds at Arashiyama Bamboo Grove!', map: STAYS.kyoto },
+      { transit: '🚇 Walk 6m to JR Fujinomori → JR Nara Line to Kyoto Stn (9m) → JR Sagano Line to Saga-Arashiyama (17m) + 10m walk (~45 min)', leg: [STAYS.kyoto, PLACES.arashiyamaBamboo, 'transit'] },
+      { id: 'd9-1', time: '08:00', title: 'Arashiyama Bamboo Grove & Togetsukyo Bridge', desc: 'Walk the towering bamboo stalks in peaceful morning light, then grab coffee at % Arabica by the river.', tags: [], map: PLACES.arashiyamaBamboo },
+      { transit: '🚶 Walk 3 mins into Tenryu-ji Temple grounds (~200 m)', leg: [PLACES.arashiyamaBamboo, PLACES.tenryuji, 'walking'] },
+      { id: 'd9-2', time: '09:45', title: 'Tenryu-ji Zen Temple Gardens', desc: 'UNESCO World Heritage Zen landscape garden framed by Arashiyama\'s mountains.', tags: [], map: PLACES.tenryuji },
+      { id: 'd9-3', time: '11:30', title: 'Lunch: Shigetsu (Tenryu-ji Shojin Ryori)', desc: 'Authentic Zen Buddhist multi-course meal inside Tenryu-ji — 100% vegan & dashi-free! Reserve ahead. (⚠️ From your Foods tab: SKIP Shoraian — uses bonito dashi even on veg course — and SKIP Yoshiya Yuba Cheese — contains fish paste! Safe Arashiyama treats: Bread, Espresso & Arashiyama Garden, Miffy Sakura Kitchen & Hineri Daifuku @ Marun.)', tags: [{t:'100% Vegan · Shortlisted', c:'veg'}, {t:'Reserve Ahead', c:'warn'}], map: PLACES.tenryuji },
+      { transit: '🚕 Taxi (~20 min, ~¥2,600 split 4 ways) OR Randen Tram + Bus to Kinkaku-ji (~38 min)', leg: [PLACES.tenryuji, PLACES.kinkakuji, 'transit'] },
+      { id: 'd9-4', time: '13:45', title: 'Kinkaku-ji (Golden Pavilion)', desc: 'Shimmering gold-leaf Zen pavilion reflecting across Mirror Pond.', tags: [], map: PLACES.kinkakuji },
+      { transit: '🚌 City Bus 205 (Kinkakuji-michi → Kyoto Station, ~40 min) + 7m walk to Hachijo East (~48 min)', leg: [PLACES.kinkakuji, PLACES.teamlabKyoto, 'transit'] },
+      { id: 'd9-5', time: '16:30', title: 'teamLab Biovortex Kyoto (2–3 hrs)', desc: 'Japan\'s largest teamLab digital art museum! 7-min walk from JR Kyoto Station Hachijo East Exit (open 9 AM–9 PM). Pre-book timed entry!', tags: [{t:'Pre-Book Timed Entry!', c:'warn'}], map: PLACES.teamlabKyoto },
+      { transit: '🚇 JR Nara Line (Kyoto Station → JR Fujinomori, 9 min) + 6m walk (~18 min)', leg: [PLACES.teamlabKyoto, STAYS.kyoto, 'transit'] },
+      { id: 'd9-end', time: '20:30', anchor: true, title: 'Return Stay: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Pack bags tonight for Saturday morning move to Osaka!', map: STAYS.kyoto }
+    ]
+  },
+  {
+    id: 'd10', day: 'Day 10', date: 'Sat, 19 Dec', city: 'osaka',
+    title: 'Fushimi Inari → Kyo-Train Garaku → Osaka & Katsuoji Daruma Temple',
+    stay: '3-8-7 Ebisunishi, Naniwa Ward, Osaka (Night 1 of 2)',
+    fullRoute: {
+      origin: STAYS.osaka,
+      destination: STAYS.osaka,
+      waypoints: [
+        PLACES.katsuoji,
+        PLACES.rikurosNamba,
+        PLACES.okoOkonomiyaki
+      ],
+      mode: 'driving',
+      label: 'Osaka Loop (Naniwa Airbnb → Katsuoji Temple → Rikuro\'s Namba → OKO Okonomiyaki → Airbnb)'
+    },
+    items: [
+      { id: 'd10-start', time: '07:05', anchor: true, title: 'Start: 739-3 Sumizomecho, Fushimi-ku, Kyoto', desc: 'Have suitcases packed & ready before leaving — Fushimi Inari is just 2 stops north!', map: STAYS.kyoto },
+      { transit: '🚇 Keihan Main Line (Sumizome → Fushimi-Inari, 4 min!) + 5m walk (~10 min)', leg: [STAYS.kyoto, PLACES.fushimiInari, 'transit'] },
+      { id: 'd10-1', time: '07:20', title: 'Fushimi Inari Taisha (Thousand Vermilion Torii Gates)', desc: 'Hike up to Yotsutsuji viewpoint (~35 min) for panoramic views over Kyoto before crowds build.', tags: [], map: PLACES.fushimiInari },
+      { transit: '🚶 Walk 3 mins to Vermilion Cafe / About Us Coffee (~250 m)', leg: [PLACES.fushimiInari, PLACES.vermilionCafe, 'walking'] },
+      { id: 'd10-2', time: '08:50', title: 'Breakfast: Vermilion Cafe or About Us Coffee', desc: 'Shortlisted specialty coffee & breakfast right beside Fushimi Inari. Head back to Sumizome Airbnb by 09:40 to grab bags.', tags: [{t:'Shortlisted Cafe', c:'veg'}], map: PLACES.vermilionCafe },
+      { transit: '🚇 Check out Airbnb by 09:55 → Keihan Main Line (Sumizome → Gion-Shijo) + 5m walk to Kyoto-Kawaramachi (~25 min)', leg: [STAYS.kyoto, PLACES.kawaramachiStn, 'transit'] },
+      { id: 'd10-3', time: '10:41', title: 'Kyo-Train Garaku: Kyoto-Kawaramachi (10:41) → Osaka-Umeda (11:28)', desc: 'EXACT TIMETABLE: Garaku only departs Kyoto-Kawaramachi at 10:41, 12:41, 14:41 & 16:41 on weekends! Arrive platform 10 mins early for best tatami seats (regular Suica fare ~¥410).', tags: [{t:'10:41 Sharp! (Next is 12:41)', c:'warn'}], map: PLACES.kawaramachiStn },
+      { transit: '🚇 Osaka Metro Midosuji Line (Umeda → Daikokucho, 15 min) + 6m walk to Ebisunishi (~24 min)', leg: ['Osaka-Umeda Station', STAYS.osaka, 'transit'] },
+      { id: 'd10-4', time: '12:00', anchor: true, title: 'Drop Bags: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Drop suitcases at your Osaka Airbnb (or leave bags in Umeda Station coin lockers if check-in is 15:00 — saves 40 mins before heading north to Katsuoji!).', map: STAYS.osaka },
+      { transit: '🚇 Midosuji Line (Daikokucho → Minoh-Kayano, 36 min) + Hankyu Bus #29 / Taxi to Katsuoji (~20 min) (~58 min total)', leg: [STAYS.osaka, PLACES.katsuoji, 'transit'] },
+      { id: 'd10-5', time: '13:45', title: 'Katsuoji Temple (Daruma Doll Mountain Temple)', desc: 'Open Sat 08:00–18:00 (last entry 17:30), BUT last Hankyu Bus #29 back to Minoh-Kayano leaves ~16:30–17:00! Aim to finish and board return bus by 16:00 (taxi backup available).', tags: [{t:'Last Return Bus ~16:30!', c:'warn'}], map: PLACES.katsuoji },
+      { transit: '🚌 Bus #29 to Minoh-Kayano → Midosuji Line straight to Namba (~52 min)', leg: [PLACES.katsuoji, PLACES.rikurosNamba, 'transit'] },
+      { id: 'd10-6', time: '17:30', title: 'Namba: Rikuro\'s Cheesecake & 18:00 Dinner at OKO Okonomiyaki', desc: 'Grab freshly baked jiggly Rikuro\'s Cheesecake (dairy & eggs OK, zero dashi!) at Namba Main Store, then walk to OKO Fun Okonomiyaki (2-4-13 Dotonbori — opens 18:00, tiny 1-person shop so arrive ~17:50 to beat the queue!).', tags: [{t:'Vegan Menu · Arrive 17:50', c:'veg'}], map: PLACES.okoOkonomiyaki },
+      { transit: '🚇 Walk 15m south OR Midosuji Line (Namba → Daikokucho, 2 min) (~12 min)', leg: [PLACES.okoOkonomiyaki, STAYS.osaka, 'transit'] },
+      { id: 'd10-end', time: '20:15', anchor: true, title: 'Return Stay: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'End of Day 10.', map: STAYS.osaka }
+    ]
+  },
+  {
+    id: 'd11', day: 'Day 11', date: 'Sun, 20 Dec', city: 'osaka',
+    title: 'Osaka: Shinsekai, Mercy Vegan, Knives, Dotonbori, Object Osaka & Paprika Vegan',
+    stay: '3-8-7 Ebisunishi, Naniwa Ward, Osaka (Night 2 of 2)',
+    fullRoute: {
+      origin: STAYS.osaka,
+      destination: STAYS.osaka,
+      waypoints: [
+        PLACES.tsutenkaku,
+        PLACES.mercyVegan,
+        PLACES.doguyasuji,
+        PLACES.dotonboriGlico,
+        PLACES.objectOsaka,
+        PLACES.paprikaShokudo
+      ],
+      mode: 'walking',
+      label: 'Full-Day Walking Loop (Naniwa Airbnb → Shinsekai → Mercy Vegan → Knives → Dotonbori → Object Osaka → Paprika → Airbnb)'
+    },
+    items: [
+      { id: 'd11-start', time: '09:30', anchor: true, title: 'Start & Ship Big Bags: 3-chōme-8-7 Ebisunishi, Naniwa Ward', desc: 'Drop big suitcases at nearest Yamato counter / konbini addressed to your Taitō-ku Tokyo stay (2-15-12 Misuji) so you travel light in the Mt. Fuji rental car!', tags: [{t:'Ship Bags to Tokyo', c:'warn'}], map: STAYS.osaka },
+      { transit: '🚶 Walk 7 mins north to Namba Yasaka Jinja (~550 m)', leg: [STAYS.osaka, PLACES.nambaYasaka, 'walking'] },
+      { id: 'd11-0b', time: '09:50', title: 'Namba Yasaka Jinja (Giant Lion Head Shrine)', desc: 'Listed in your Places to Visit tab — literally 7 mins from your Osaka Airbnb! Giant 12m lion-head stage that swallows evil spirits for good luck.', tags: [{t:'From Sheet · 7m from Stay', c:'ticket'}], map: PLACES.nambaYasaka },
+      { transit: '🚶 Walk 11 mins southeast into Shinsekai (~850 m)', leg: [PLACES.nambaYasaka, PLACES.tsutenkaku, 'walking'] },
+      { id: 'd11-1', time: '10:35', title: 'Shinsekai & Tsutenkaku Tower (Optional Tower Slider)', desc: 'Retro Showa-era neon district right near your stay — great morning photos + optional strawberry crepe.', tags: [], map: PLACES.tsutenkaku },
+      { transit: '🚇 Sakaisuji Line (Ebisucho → Nippombashi, 2m) + 9m walk east to Kawarayamachi (~15 min)', leg: [PLACES.tsutenkaku, PLACES.mercyVegan, 'transit'] },
+      { id: 'd11-2', time: '12:00', title: 'Lunch: MERCY Vegan Factory (2-4-15 Kawarayamachi)', desc: 'Open Sundays 08:00–21:00 (closed Saturdays!). 100% vegan Japanese comfort café — katsu sandos, Japanese curry, karaage & cakes.', tags: [{t:'100% Vegan · Open Sun', c:'veg'}], map: PLACES.mercyVegan },
+      { transit: '🚶 Walk west back through Kuromon to Sennichimae Doguyasuji (~14 min / 1.1 km)', leg: [PLACES.mercyVegan, PLACES.doguyasuji, 'walking'] },
+      { id: 'd11-3', time: '13:45', title: 'Doguyasuji Kitchenware Street (Japanese Chef Knives)', desc: 'Shop authentic Sakai/Japanese chef knives (Sakai Ichimonji Mitsuhide) & matcha whisks.', tags: [{t:'Tax-Free Knives', c:'ticket'}], map: PLACES.doguyasuji },
+      { transit: '🚶 Walk 6 mins straight north into Dotonbori & Shinsaibashi (~450 m)', leg: [PLACES.doguyasuji, PLACES.dotonboriGlico, 'walking'] },
+      { id: 'd11-4', time: '15:00', title: 'Dotonbori Canal, Glico Sign & Shinsaibashi-suji Arcade', desc: 'Stroll Hozenji Yokocho moss-temple alley & covered Shinsaibashi arcade, snap the Glico Running Man sign, and grab 10 Yen Cheese Bread (Daiou Cheese Jyu-en Pan — dairy/eggs OK!).', tags: [], map: PLACES.dotonboriGlico },
+      { transit: '🚶 Walk 10 mins west across Yotsubashi-suji into Minami-Horie (~750 m)', leg: [PLACES.dotonboriGlico, PLACES.objectOsaka, 'walking'] },
+      { id: 'd11-5', time: '16:45', title: 'Object Osaka (Custom Souvenirs) & Amerika-mura / Orange Street', desc: 'Create custom patch bags & tags at Object Osaka (1-9-6 Minamihorie) right next to Paprika Shokudo!', tags: [{t:'Custom Souvenir', c:'ticket'}], map: PLACES.objectOsaka },
+      { transit: '🚶 Walk 7 mins north into Shinmachi (~550 m)', leg: [PLACES.objectOsaka, PLACES.paprikaShokudo, 'walking'] },
+      { id: 'd11-6', time: '18:15', title: 'Farewell Osaka Dinner: Paprika Shokudo Vegan', desc: 'Osaka\'s iconic organic vegan izakaya & comfort food spot — right next to Yotsubashi Station for a 4-min ride home!', tags: [{t:'100% Vegan Dinner', c:'veg'}], map: PLACES.paprikaShokudo },
+      { transit: '🚇 Yotsubashi Line (Yotsubashi → Daikokucho, 4 min) + 6m walk (~12 min)', leg: [PLACES.paprikaShokudo, STAYS.osaka, 'transit'] },
+      { id: 'd11-end', time: '20:15', anchor: true, title: 'Return Stay: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Pack 1-night bags for Mt. Fuji!', map: STAYS.osaka }
+    ]
+  },
+  {
+    id: 'd12', day: 'Day 12', date: 'Mon, 21 Dec', city: 'fuji',
+    title: 'Osaka → Mishima → Self-Drive to Chureito Pagoda & Lake Kawaguchiko',
+    stay: '100 Ōishi B, Fujikawaguchiko (1 Night · North Shore Lakefront)',
+    fullRoute: {
+      origin: PLACES.mishimaStn,
+      destination: STAYS.fuji,
+      waypoints: [
+        PLACES.chureitoPagoda,
+        PLACES.momijiteiHoto
+      ],
+      mode: 'driving',
+      label: 'Self-Drive Route (Mishima Stn → Chureito Pagoda → Momijitei Hoto → 100 Ōishi B Airbnb)'
+    },
+    items: [
+      { id: 'd12-start', time: '08:40', anchor: true, title: 'Check Out: 3-chōme-8-7 Ebisunishi, Naniwa Ward, Osaka', desc: 'Leave by 08:45 AM for Shin-Osaka Station.', map: STAYS.osaka },
+      { transit: '🚇 Midosuji Line (Daikokucho → Shin-Osaka, 22 min direct!) + 6m walk to Shinkansen gate (~30 min)', leg: [STAYS.osaka, PLACES.shinOsakaStn, 'transit'] },
+      { id: 'd12-1', time: '09:48', title: 'Shinkansen HIKARI 702: Shin-Osaka (09:48) → Mishima (11:57)', desc: 'Scan QR PDFs (Res 2122 Car 13 2D/2E & Res 2229 Car 14 4D/4E). Seat E has Mt. Fuji views!', tags: [{t:'QR Ticket · Res 2122 / 2229', c:'ticket'}], map: PLACES.shinOsakaStn },
+      { id: 'd12-2', time: '12:15', title: 'Pick Up Rental Car at Mishima Station South Exit', desc: '1-min walk outside South Exit (Toyota / Nippon / Nissan). Present Physical 1949 IDP + Indian DL + Passport. Confirm SNOW/STUDLESS TIRES & ETC Card!', tags: [{t:'Pre-Book Car + Snow Tires', c:'warn'}], map: PLACES.mishimaStn },
+      { transit: '🚗 Self-Drive via Higashi-Fujigoko Road (~1h 10m / 62 km)', leg: [PLACES.mishimaStn, PLACES.chureitoPagoda, 'driving'] },
+      { id: 'd12-3', time: '13:45', title: 'Chureito Pagoda (Arakurayama Sengen Park) & Honcho Street', desc: 'Climb the 398 steps for the iconic 5-story pagoda + snow-capped Mt. Fuji shot before the 16:35 sunset!', tags: [], map: PLACES.chureitoPagoda },
+      { transit: '🚗 Self-Drive along Lake Kawaguchiko to Momijitei (~18 min / 9 km)', leg: [PLACES.chureitoPagoda, PLACES.momijiteiHoto, 'driving'] },
+      { id: 'd12-4', time: '15:20', title: 'Late Lunch / Early Dinner: Momijitei-Hoto (Closes 16:00–17:00!)', desc: '3067-1 Kawaguchi. Arrive by 15:20 to be safe! Steaming Hoto pumpkin/mushroom noodle stew made with vegan kombu stock on request. For later evening dinner, head to Trattoria La Luce (3317 Funatsu — vegan pizza & mushroom-kombu pasta!).', tags: [{t:'Kombu Dashi · Arrive by 15:20', c:'veg'}], map: PLACES.momijiteiHoto },
+      { transit: '🚗 Self-Drive along North Shore to 100 Ōishi B (~7 min / 3.5 km)', leg: [PLACES.momijiteiHoto, STAYS.fuji, 'driving'] },
+      { id: 'd12-end', time: '18:00', anchor: true, title: 'Check-in: 100 Ōishi B, Fujikawaguchiko 401-0305', desc: 'Prime North Shore location right beside Oishi Park! Watch out for freezing night temps.', map: STAYS.fuji }
+    ]
+  },
+  {
+    id: 'd13', day: 'Day 13', date: 'Tue, 22 Dec', city: 'fuji',
+    title: 'Mt. Fuji Sunrise at Oishi Park → Oshino Hakkai → Return Car (Tokyo Ueno or Mishima) → Taitō-ku',
+    stay: '2-15-12 Misuji, Taito City, Tokyo (Night 1 of 2)',
+    fullRoute: {
+      origin: STAYS.fuji,
+      destination: STAYS.tokyo2,
+      waypoints: [
+        PLACES.oishiPark,
+        PLACES.oshinoHakkai,
+        PLACES.kominkaNakamura,
+        PLACES.uenoStn
+      ],
+      mode: 'driving',
+      label: 'Self-Drive Route (100 Ōishi B → Oishi Park → Oshino Hakkai → Kominka Nakamura → Tokyo Ueno Drop-off → Misuji Airbnb)'
+    },
+    items: [
+      { id: 'd13-start', time: '06:50', anchor: true, title: 'Sunrise Right Outside Stay: Oishi Park (2 min walk/drive!)', desc: 'Your stay (100 Ōishi B) is right at Oishi Park! Catch crystal-clear winter sunrise reflections of Mt. Fuji. (Lake Bake Cafe is 2 mins away in Oishi — opens 10:00 Tue, takeaway bakery, cash-only!)', map: PLACES.oishiPark },
+      { transit: '🚗 Self-Drive to Oshino Hakkai (~22 min / 13 km)', leg: [STAYS.fuji, PLACES.oshinoHakkai, 'driving'] },
+      { id: 'd13-1', time: '09:30', title: 'Oshino Hakkai (Crystal Mt. Fuji Spring Ponds)', desc: 'Eight spring-fed ponds with Mt. Fuji backdrop and traditional thatched mills.', tags: [], map: PLACES.oshinoHakkai },
+      { transit: '🚗 Self-Drive back toward Kawaguchiko to Kominka Nakamura (~18 min / 11 km)', leg: [PLACES.oshinoHakkai, PLACES.kominkaNakamura, 'driving'] },
+      { id: 'd13-2', time: '11:45', title: 'Lunch: Kominka Nakamura (150-Year-Old Farmhouse)', desc: 'Tatami-mat heritage farmhouse serving a gorgeous multi-tiered 100% vegan lacquer lunch box! (Backup: Plant Nation Vegan Kitchen.)', tags: [{t:'100% Vegan Box', c:'veg'}], map: PLACES.kominkaNakamura },
+      { transit: '🚗 Option A (Recommended): Drive Chuo Expwy direct to Tokyo Ueno Drop-off (~2h 15m) | Option B: Drive to Mishima (~1h 15m) + Shinkansen (~45m)', leg: [PLACES.kominkaNakamura, PLACES.uenoStn, 'driving'] },
+      { id: 'd13-3', time: '13:30', title: 'Return Rental Car: Drop in Tokyo (Ueno/Tokyo Stn) OR Mishima', desc: 'YES — you can book a one-way rental (Mishima pickup → Ueno/Tokyo Station drop-off)! Dropping at Ueno Station (~10 min from your Misuji Airbnb) skips train transfers and costs roughly the same (or slightly less) than 4 Shinkansen tickets.', tags: [{t:'One-Way Drop-off = Smooth!', c:'ticket'}], map: PLACES.uenoStn },
+      { transit: '🚕 Short Taxi (~8 min, ¥1,000) OR Tokyo Metro Ginza/Oedo Line (Ueno-okachimachi → Shin-okachimachi / Kuramae) (~12 min)', leg: [PLACES.uenoStn, STAYS.tokyo2, 'transit'] },
+      { id: 'd13-4', time: '16:30', anchor: true, title: 'Check-in: 2-chōme-15-12 Misuji, Taito City, Tokyo 111-0055', desc: 'Tokyo Base #2 (Dec 22–24). Collect your forwarded suitcases from Osaka!', map: STAYS.tokyo2 },
+      { transit: '🚶 Walk 12 mins north to Ameyoko / Asakusa (~1 km)', leg: [STAYS.tokyo2, PLACES.ameyoko, 'walking'] },
+      { id: 'd13-5', time: '18:30', title: 'Evening Buffer: Ueno Ameyoko / Last-Minute Shopping', desc: 'Grab any missed shopping items or dinner at T\'s Tantan Ueno (inside Ecute Ueno) before resting early for DisneySea!', tags: [{t:'100% Vegan Option @ Ueno', c:'veg'}], map: PLACES.ameyoko },
+      { id: 'd13-end', time: '20:30', anchor: true, title: 'Return Stay: 2-chōme-15-12 Misuji, Taito City, Tokyo', desc: 'Prep backpacks for early DisneySea departure!', map: STAYS.tokyo2 }
+    ]
+  },
+  {
+    id: 'd14', day: 'Day 14', date: 'Wed, 23 Dec', city: 'tokyo',
+    title: 'Tokyo DisneySea — Full Day!',
+    stay: '2-15-12 Misuji, Taito City, Tokyo (Night 2 of 2)',
+    fullRoute: {
+      origin: STAYS.tokyo2,
+      destination: PLACES.disneySea,
+      waypoints: [],
+      mode: 'driving',
+      label: 'Full-Day Route Overview (Misuji Airbnb → Tokyo DisneySea)'
+    },
+    items: [
+      { id: 'd14-start', time: '07:10', anchor: true, title: 'Start: 2-chōme-15-12 Misuji, Taito City, Tokyo', desc: 'Depart by 07:15 AM to beat the morning rush to Maihama!', map: STAYS.tokyo2 },
+      { transit: '🚇 Walk 5m to Kuramae Stn → Toei Asakusa Line to Takaracho (9m) → Walk to Tokyo Stn → JR Keiyo Line to Maihama (16m) + Disney Monorail (~48 min total)', leg: [STAYS.tokyo2, PLACES.disneySea, 'transit'] },
+      { id: 'd14-1', time: '08:15', title: 'Tokyo DisneySea Rope-Drop & Fantasy Springs', desc: 'Scan tickets into Tokyo Disney Resort App immediately to book Standby Pass / Premier Access (DPA) for Fantasy Springs (Frozen, Rapunzel, Peter Pan), Soaring, or Journey to the Center of the Earth.', tags: [{t:'Pre-Book DisneySea Tickets!', c:'warn'}], map: PLACES.disneySea },
+      { id: 'd14-2', time: '13:00', title: 'Plant-Based Lunch inside DisneySea (2026 Verified Menu)', desc: 'Official plant-based picks: Casbah Food Court (Veg Curry ¥890), Zambini Brothers\' Ristorante (Veg Pasta ¥1,200), The Snuggly Duckling (Plant-Based Burger Set ¥1,490 — Disney Mobile Order REQUIRED!), Yucatan Base Camp Grill (Veg Keema Bowl ¥1,350), or Restaurant Sakura (Veg Tempura Rice ¥2,900).', tags: [{t:'2026 Plant-Based Menu · Mobile Order', c:'veg'}], map: PLACES.disneySea },
+      { id: 'd14-3', time: '19:15', title: 'Believe! Sea of Dreams Night Show & Dinner', desc: 'Spectacular harbor show with projections & fireworks. Dinner at Ristorante di Canaletto (Veg Pizza ¥2,800) or Miguel\'s El Dorado Cantina (Miguel\'s Special Set ¥1,420).', tags: [] },
+      { transit: '🚇 Disney Monorail → JR Keiyo Line (Maihama → Hatchobori) → Hibiya/Asakusa Line to Kuramae (~48 min)', leg: [PLACES.disneySea, STAYS.tokyo2, 'transit'] },
+      { id: 'd14-end', time: '21:15', anchor: true, title: 'Return Stay: 2-chōme-15-12 Misuji, Taito City, Tokyo', desc: 'Pack bags tonight — check 20kg checked bag limits for both bags!', tags: [{t:'20kg × 2 Checked Limit', c:'warn'}], map: STAYS.tokyo2 }
+    ]
+  },
+  {
+    id: 'd15', day: 'Day 15', date: 'Thu, 24 Dec', city: 'transit',
+    title: 'Departure: Misuji Airbnb → Narita T2 → Bangkok → Chennai',
+    stay: 'Home Sweet Home!',
+    fullRoute: {
+      origin: STAYS.tokyo2,
+      destination: PLACES.naritaT2,
+      waypoints: [
+        PLACES.keiseiUeno
+      ],
+      mode: 'driving',
+      label: 'Airport Run (Misuji Airbnb → Keisei-Ueno → Narita Terminal 2)'
+    },
+    items: [
+      { id: 'd15-start', time: '07:15', anchor: true, title: 'Check Out: 2-chōme-15-12 Misuji, Taito City, Tokyo', desc: 'Target arriving at Narita Terminal 2 by 08:30 AM for the 11:10 AM flight.', map: STAYS.tokyo2 },
+      { transit: '🚕 Short Taxi to Keisei-Ueno Station (~8 min, ~¥1,100 with bags) → 🚄 Keisei Skyliner Direct to Narita Terminal 2 (41 min!) (~52 min total)', leg: [STAYS.tokyo2, PLACES.naritaT2, 'transit'] },
+      { id: 'd15-1', time: '08:30', title: 'Check-in at Narita Airport Terminal 2 (Thai AirAsia X XJ 603)', desc: 'PNR: EYIFMS. Bags (20kg × 2) checked straight through to Chennai via AirAsia Fly-Thru! Ensure India e-Arrival Card is completed online.', tags: [{t:'PNR: EYIFMS', c:'ticket'}], map: PLACES.naritaT2 },
+      { id: 'd15-2', time: '11:10', title: 'Depart Narita T2 → Bangkok DMK (XJ 603)', desc: '7h 40m flight. Lands Bangkok Don Mueang Terminal 1 at 16:50.', tags: [{t:'PNR: EYIFMS', c:'ticket'}] },
+      { id: 'd15-3', time: '16:50', title: 'Bangkok Don Mueang (DMK) Layover (4h 05m)', desc: 'Follow AirAsia Fly-Thru transit signs (no Thai immigration needed). Grab veg dinner at DMK Terminal 1.', tags: [] },
+      { id: 'd15-4', time: '20:55', title: 'Depart Bangkok → Chennai (FD 153)', desc: '3h 30m flight. Lands Chennai Terminal 2 at 22:55 local time!', tags: [{t:'PNR: EYIFMS', c:'ticket'}] }
+    ]
+  }
+];
+
+// source: 'sheet' = from Google Sheet (Foods / Places / Kyoto tabs); 'ai' = added by Gemini; trap: true = fish/dashi/meat hazard!
+const FOODS = [
+  // ==================== TOKYO — FROM GOOGLE SHEET ====================
+  { source: 'sheet', city: 'Tokyo', name: "T's Tantan (Tokyo Station / Ueno / Narita)", type: '100% Vegan · Ramen', note: 'Famous for golden sesame ramen & yuzu broth. Inside JR gates at Tokyo Station Keiyo St & Ecute Ueno.', map: PLACES.tokyoStn, web: 'https://ts-restaurant.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Vegan Bistro Jangara (Harajuku)', type: '100% Vegan · Ramen', note: 'Fully vegan restaurant in Harajuku serving rich plant-based tonkotsu-style ramen & rice bowls.', map: PLACES.jangaraHarajuku, web: 'https://kyushujangara.co.jp/shops/harajuku/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Kyushu Jangara (Harajuku / Akihabara)', type: '⚠️ Order Vegan Menu (4 Options)', note: 'Non-vegetarian ramen chain with 4 dedicated vegan ramen options — specify vegan menu when ordering.', map: PLACES.jangaraHarajuku, web: 'https://kyushujangara.co.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Jikasei Mensho (Shibuya PARCO)', type: '⚠️ Order Vegan Option · Ramen', note: 'Delicious vegan tantanmen ramen in Shibuya PARCO B1F (regular menu is non-veg).', map: PLACES.masakaShibuya, web: 'https://mensho.tokyo/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Vegan Izakaya Masaka (Shibuya PARCO)', type: '100% Vegan · Izakaya', note: 'Famous for crispy vegan karaage & gyoza in Shibuya PARCO B1F.', map: PLACES.masakaShibuya },
+  { source: 'sheet', city: 'Tokyo', name: 'Komeda Is (Higashi-Ginza)', type: '100% Vegan · Café', note: 'Fully vegan café (07:00–22:00): shiro-noir pancakes, plant-based burgers & sandwiches.', map: PLACES.komedaIs, web: 'https://www.komeda-is.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Teppan Baby (Shinjuku)', type: '⚠️ Order Vegan Option · Okonomiyaki', note: 'Delicious vegan Okonomiyaki in Kabukicho, Shinjuku — confirm zero bonito flakes/dashi.', map: PLACES.omoideYokocho, web: 'https://teppanbaby.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Ain Soph. Ripple (Shinjuku) & Journey (Shinjuku / Ginza)', type: '100% Vegan · Burgers & Pancakes', note: 'Both Ripple (burgers/comfort food) & Journey (famous fluffy heavenly vegan pancakes) are listed in your sheet!', map: PLACES.itoyaGinza, web: 'https://www.ain-soph.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Kuumba du Falafel (Shibuya)', type: '100% Vegan · Middle Eastern', note: 'Popular fresh falafel pita pockets & Middle Eastern plates near Shibuya/Yoyogi.', map: PLACES.shibuyaSky },
+  { source: 'sheet', city: 'Tokyo', name: 'Alaska Zwei (Nakameguro)', type: '100% Vegan · Café', note: 'Vegan-friendly café with plant-based lunch plates, curries & baked goods.', map: '2-chōme-28-11 Higashiyama, Meguro City, Tokyo' },
+  { source: 'sheet', city: 'Tokyo', name: 'Nataraj (Ginza / Shibuya / Harajuku)', type: '100% Vegetarian · Indian', note: 'Japan\'s classic all-vegetarian Indian restaurant chain with vegan curries & naan.', map: '6-chōme-9-4 Ginza, Chuo City, Tokyo', web: 'https://nataraj.co.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'AFURI (Shinjuku / Harajuku / Ebisu)', type: '⚠️ Order Vegan Ramen Only!', note: 'Standard yuzu shio uses chicken/fish dashi! Explicitly order the marked Vegan Ramen (select branches).', map: '1-chōme-1-7 Sendagaya, Shibuya, Tokyo', web: 'https://afuri.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Vegan Ramen UZU Tokyo (Toyosu)', type: '100% Vegan · Truffle Ramen', note: 'Famous for vegan truffle ramen (at teamLab Planets Toyosu — since you\'re doing teamLab Kyoto, visit Kyoto UZU instead!).', map: '6-chōme-1-16 Toyosu, Koto City, Tokyo', web: 'https://vegan-uzu.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Zen Okonomiyaki (Shinjuku)', type: '⚠️ Check Vegan / No-Dashi Option', note: 'Japanese savory pancakes in Shinjuku — flash No-Dashi card to verify batter & sauce have no fish stock.', map: PLACES.omoideYokocho },
+  { source: 'sheet', city: 'Tokyo', name: 'Saji (Shibuya)', type: '100% Vegan · Ramen', note: 'Listed in your Tokyo Foods tab for vegan ramen in Shibuya.', map: PLACES.shibuyaSky },
+  { source: 'sheet', city: 'Tokyo', name: 'Asakusa Ramen Yoroiya (1-36-7 Asakusa)', type: '✅ Order Certified Vegan Ramen Only!', note: 'Verified NPO Vege Project certified Vegan Ramen (¥1,250, veg/kombu/shiitake broth & egg-free noodles)! Regular ramen has fish/pork. Cash/PayPay preferred.', map: PLACES.yoroiyaAsakusa },
+  { source: 'sheet', city: 'Tokyo', name: 'Itamae Sushi (Shinjuku / Ginza)', type: '⚠️ Check Vegan Sushi Set Only', note: 'Regular sushi chain — ask specifically if the branch carries their vegetarian/vegan sushi menu & check soy/soup for dashi.', map: PLACES.omoideYokocho, web: 'https://itamae.co.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Champagne & Gyoza Bar (Harajuku)', type: '⚠️ Check Veg Gyoza Option', note: 'Trendy gyoza spot in Harajuku — confirm vegetable-only gyoza (no pork/chicken stock) before ordering.', map: PLACES.takeshitaSt },
+  { source: 'sheet', city: 'Tokyo', name: 'Hatoya Asakusa (Vegan Fruit Sandwiches)', type: '100% Vegan · Matcha & Sandos', note: 'Beloved vegan matcha stand & plant-based fruit sandwiches right in Asakusa!', map: '2-chōme-14-3 Hanakawado, Taito City, Tokyo' },
+  { source: 'sheet', city: 'Tokyo', name: 'Tokyo Vegan Bakes (Shimokitazawa)', type: '100% Vegan · Bakery', note: 'Cult-favorite all-vegan bakery in Shimokitazawa (croissants, pastries & cakes).', map: 'Shimokitazawa, Setagaya City, Tokyo' },
+  { source: 'sheet', city: 'Tokyo', name: '2foods (Ginza Loft / Shibuya Loft)', type: '100% Vegan · Café & Donuts', note: 'Modern 100% plant-based café serving vegan donuts, omurice & burgers right inside Ginza Loft / Shibuya Loft!', map: '2-chōme-4-6 Ginza, Chuo City, Tokyo', web: 'https://2foods.jp/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Ippudo (Ginza East / Shinjuku Lumine Est)', type: '⚠️ Order Plant-Based Ramen Only', note: 'Select branches serve an acclaimed Plant-Based Akamaru / Shiromaru ramen — never order regular tonkotsu.', map: PLACES.marronnierGinza, web: 'https://www.ippudo.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Ginza Tsuboyaki-imo (7-6-4 Ginza)', type: '100% Vegan · Sweet Potato', note: 'Charcoal claypot-roasted sweet potatoes in Ginza (12:00–22:00, closed Mon). Naturally sweet, zero dashi!', map: PLACES.tsuboyakiImo },
+  { source: 'sheet', city: 'Tokyo', name: 'Spice Ramen Ten to Sen (Shimokitazawa)', type: '⚠️ Check Vegan Curry Ramen Option', note: 'Listed in your sheet — bold spice ramen in Shimokitazawa; confirm vegetarian broth before ordering.', map: '2-chōme-14-5 Kitazawa, Setagaya City, Tokyo' },
+  { source: 'sheet', city: 'Tokyo', name: 'Age.3 Asakusa (2-7-22 Asakusa)', type: 'Dairy/Eggs OK · Fried Sando', note: 'Viral fried creme brulee, whipped cream & egg salad sandos (skip meat/fish fillings).', map: PLACES.age3Asakusa },
+  { source: 'sheet', city: 'Tokyo', name: 'Hokkaido Milk Bar (2-7-13 Asakusa)', type: 'Dairy OK · Soft-Serve', note: 'Ultra-creamy Hokkaido milk soft-serve & milk tasting flight right beside Kagetsudo.', map: PLACES.kagetsudo },
+  { source: 'sheet', city: 'Tokyo', name: 'Ginkado Asakusa', type: 'Dairy/Eggs OK · Strawberry Mochi', note: 'Fresh strawberry & custard daifuku mochi in Asakusa.', map: PLACES.kagetsudo },
+  { source: 'sheet', city: 'Tokyo', name: 'Asakusa Kagetsudo (2-7-13 Asakusa)', type: 'Dairy/Eggs OK · Jumbo Melonpan', note: 'Crispy-outside, fluffy-inside Jumbo Melonpan & Ice Cream Melonpan right beside Senso-ji!', map: PLACES.kagetsudo, web: 'https://asakusa-kagetudo.com/' },
+  { source: 'sheet', city: 'Tokyo', name: 'Mille Mele (Asakusa)', type: 'Dairy/Eggs OK · Apple Pie', note: 'Flaky world-champion custard apple pies in Asakusa (dairy & eggs OK!).', map: PLACES.sensoji },
+  { source: 'sheet', city: 'Tokyo', name: 'Chacha Futatsume (Asakusa)', type: 'Dairy/Eggs OK · Matcha Mont Blanc', note: 'Freshly piped Kyoto Uji Matcha Mont Blanc pastry in Asakusa.', map: PLACES.sensoji },
+  { source: 'sheet', city: 'Tokyo', name: 'Benizuru (Asakusa)', type: 'Dairy/Eggs OK · Soufflé Pancakes', note: 'Famous fluffy Japanese soufflé pancakes (requires early morning in-person reservation ticket!).', map: '2-chōme-1-11 Nishi-Asakusa, Taito City, Tokyo' },
+  { source: 'sheet', trap: true, city: 'Tokyo', name: 'Asakusa Anshinya — SKIP!', type: '🚨 FRIED CHICKEN SHOP — SKIP!', note: 'Listed in your Asakusa photo, but specializes in Taiwanese fried chicken (Zajipai). Skip!', map: PLACES.sensoji },
+
+  // ==================== KYOTO — FROM GOOGLE SHEET ====================
+  { source: 'sheet', city: 'Kyoto', name: 'Gion Soy Milk Ramen Uno Yukiko & Kyoto Station 10F', type: '100% Vegan · Soy Milk Ramen', note: 'Very creamy soy milk ramen & gyoza — 100% vegan & gluten-free! Open daily 11:00–22:00 at Kyoto Station 10F (perfect for Day 7 arrival!).', map: PLACES.unoRamenKyoto, web: 'https://en.soymilkramen.com/' },
+  { source: 'sheet', city: 'Kyoto', name: 'MERCY Vegan Factory — Kyoto Station', type: '100% Vegan · Café/Dinner', note: 'Listed on Day 7 of your Itinerary! Elite Inn Kyoto Station B1F (10m walk from JR Kyoto Stn). Open Wed–Mon 8:30–22:00.', map: PLACES.mercyKyotoStn, web: 'https://www.mercy-vegan.jp/restaurants/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Hale (Nishiki Market)', type: 'Veg Option · Tofu Lunch', note: 'Traditional tofu set meals in Nishiki Market — show No-Dashi card to confirm vegetable stock.', map: PLACES.nishikiMarket },
+  { source: 'sheet', city: 'Kyoto', name: 'Shokaku Noodle (Kyoto)', type: '⚠️ Order Vegan Ramen Option', note: 'Classic Kyoto noodle shop with a dedicated vegan ramen option — confirm no fish dashi.', map: PLACES.kyotoStn },
+  { source: 'sheet', city: 'Kyoto', name: 'Veg Out (Kamo River)', type: '100% Vegan · Brunch & Tempeh Bowls', note: 'River-view organic vegan breakfast, tempeh bowls, muffins & coffee.', map: PLACES.vegOutKyoto, web: 'https://vegout.jp/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Pizza Strada Kyoto Gion', type: 'Dairy OK · Wood-Fired Pizza', note: 'Your sheet calls it "the best pizza in Japan"! Margherita, Marinara & Quattro Formaggi (zero dashi).', map: PLACES.pizzaStradaGion, web: 'https://www.pizzastrada.jp/en/store-list/pizza-strada-kyoto-gion-branch/' },
+  { source: 'sheet', city: 'Kyoto', name: 'THISIS SHIZEN (ShinPuhKan Kyoto)', type: 'Dairy/Eggs OK · Floral Ice Cream', note: 'Artisanal floral-piped bean-paste & Hokkaido ice cream cones at ShinPuhKan.', map: '245-2 Banocho, Nakagyo Ward, Kyoto' },
+  { source: 'sheet', city: 'Kyoto', name: 'SBCS Kyoto', type: 'Café / Sweets', note: 'Shortlisted in your Kyoto Foods tab — verify menu & dashi-free items on arrival.', map: PLACES.nishikiMarket },
+  { source: 'sheet', city: 'Kyoto', name: 'Wife & Husband (Kamo River)', type: 'Dairy/Eggs OK · Coffee Picnic (Book Ahead)', note: 'Cult-favorite riverside coffee roastery that rents picnic stools & tables for the Kamo River! Book in advance.', map: '106-6 Koyamashimouchikawaracho, Kita Ward, Kyoto', web: 'https://www.wifeandhusband.jp/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Tadka 2 (Kyoto)', type: 'Indian Veg · South & North Indian', note: 'Beloved Kyoto Indian restaurant serving authentic South & North Indian vegetarian thalis.', map: 'Nakagyo Ward, Kyoto' },
+  { source: 'sheet', city: 'Kyoto', name: 'Vegan Izakaya NIJIYA (Must Visit!)', type: '100% Vegan · Tiny 7-Seat Izakaya', note: '287 Minamikurumayacho. Famous vegan yakitori, obanzai & course sets! Walk-in ONLY (only 7 seats — arrive at 17:05 for 17:30 opening or go for lunch 12:00–15:00!).', map: PLACES.nijiyaKyoto },
+  { source: 'sheet', city: 'Kyoto', name: 'Vegetarian Cafe Ren Horikawa', type: '100% Vegan · Homely Japanese', note: 'Super homely macrobiotic/vegan Japanese set meals near Horikawa (check current open days before heading over).', map: 'Horikawa, Kyoto' },
+  { source: 'sheet', city: 'Kyoto', name: 'Dana Puri En (Indian) & Sango (Indian)', type: 'Indian Veg Options', note: 'Both Indian vegetarian-friendly backups shortlisted in your Kyoto Foods tab.', map: PLACES.kyotoStn },
+  { source: 'sheet', city: 'Kyoto', name: 'Vegan Ramen UZU Kyoto', type: '100% Vegan · Art-Space Ramen', note: 'teamLab art-immersive vegan miso/shoyu ramen. Reserve online ahead!', map: '146 Umenokicho, Nakagyo Ward, Kyoto', web: 'https://vegan-uzu.com/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Vegan Ramen Zen (Kyoto)', type: '100% Vegan · Ramen', note: 'Shortlisted plant-based ramen option in Kyoto.', map: PLACES.nishikiMarket },
+  { source: 'sheet', city: 'Kyoto', name: 'Coichi Pizza (Kyoto)', type: 'Dairy OK · Pizza', note: 'Shortlisted Kyoto pizza spot (confirm vegetarian toppings, no anchovies/meat).', map: PLACES.nishikiMarket },
+  { source: 'sheet', city: 'Kyoto', name: 'Kyoto Engine Ramen (Nakagyo-ku)', type: '100% Vegan Option · Ramen', note: 'Famous KYOTO BEANing (creamy soy-edamame broth) & ZESTY spicy vegan ramen! Open Thu–Mon 12:00–22:00.', map: PLACES.kyotoEngineRamen, web: 'https://www.kyoto-engine-ramen.com/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Vegan Dipping Soba @ Kiyomizu-dera', type: '100% Vegan · Soba', note: 'Noted in your Foods tab (row 74) — look for clearly marked vegetarian/kombu dipping soba near Kiyomizu-dera & verify no bonito dashi.', map: PLACES.kiyomizudera },
+  { source: 'sheet', city: 'Kyoto', name: 'Vermilion Cafe, About Us Coffee & Eight (Fushimi Inari)', type: 'Dairy/Eggs OK · Breakfast Cafés', note: 'All 3 shortlisted near your Fushimi-ku Kyoto stay for morning specialty coffee & breakfast!', map: PLACES.vermilionCafe, web: 'https://www.vermilioncafe.jp/' },
+  { source: 'sheet', city: 'Kyoto', name: 'Kyocafe Chacha (Higashiyama / Arashiyama)', type: 'Dairy/Eggs OK · Matcha Waffle Bars', note: 'Listed in your Kyoto tab — adorable Kyoto waffle bars on a stick!', map: PLACES.kiyomizudera },
+
+  // ==================== ARASHIYAMA (KYOTO) — FROM GOOGLE SHEET ====================
+  { source: 'sheet', city: 'Arashiyama', name: 'Shigetsu (Tenryu-ji Temple)', type: '100% Vegan · Shojin Ryori (Book Ahead)', note: 'Michelin-recommended Zen Buddhist multi-course vegetarian lunch inside Tenryu-ji. Zero dashi! Book ahead online.', map: PLACES.tenryuji, web: 'https://www.tenryuji.com/en/shigetsu/' },
+  { source: 'sheet', city: 'Arashiyama', name: 'Musubi Cafe (Arashiyama)', type: 'Veg-Friendly · Café', note: 'Cozy café near Togetsukyo Bridge with vegetarian curry, cakes & tea.', map: PLACES.tenryuji },
+  { source: 'sheet', city: 'Arashiyama', name: 'Tofu Saga Ine (Arashiyama)', type: '⚠️ Confirm Kombu-Only Dashi!', note: 'Traditional yudofu & yuba restaurant — flash No-Dashi card as standard dipping sauces in Kyoto tofu shops often contain bonito!', map: PLACES.tenryuji },
+  { source: 'sheet', city: 'Arashiyama', name: 'Kin-no Chestnut & Potato Sweets (Sweet Potato Dumplings)', type: 'Dairy/Eggs OK · Street Sweet', note: 'Warm Japanese sweet potato & chestnut dumplings right in Arashiyama.', map: PLACES.tenryuji },
+  { source: 'sheet', city: 'Arashiyama', name: 'Hineri Daifuku @ Arashiyama Marun', type: 'Veg / Dairy OK · Mochi', note: 'Cute twisted daifuku mochi & Kyoto sweets shop in Arashiyama.', map: PLACES.tenryuji },
+  { source: 'sheet', city: 'Arashiyama', name: 'Bread, Espresso & Arashiyama Garden', type: 'Dairy/Eggs OK · Thatched Bakery Café', note: '210-year-old thatched-roof farmhouse serving French toast, matcha pastries & espresso!', map: '45-15 Sagatenryuji Susukinobabacho, Ukyo Ward, Kyoto' },
+  { source: 'sheet', city: 'Arashiyama', name: 'Miffy Sakura Kitchen (Arashiyama)', type: 'Dairy/Eggs OK · Bakery', note: 'Adorable Miffy-shaped red bean & cream buns right on Arashiyama main street.', map: PLACES.tenryuji },
+  { source: 'sheet', trap: true, city: 'Arashiyama', name: 'Yuba Cheese @ Yoshiya — SKIP! (Contains Fish Paste)', type: '🚨 CONTAINS FISH PASTE (SURIMI)!', note: 'CRITICAL CATCH: Yoshiya\'s official allergen guide confirms Yuba Cheese wraps FISH PASTE (surimi) + cheese inside yuba! Allergens: Milk, FISH, Soy. Skip!', map: PLACES.tenryuji },
+  { source: 'sheet', trap: true, city: 'Arashiyama', name: 'Shoraian Tofu Kaiseki — SKIP! (Bonito Dashi)', type: '🚨 USES BONITO (FISH) DASHI!', note: 'CRITICAL CATCH: Even Shoraian\'s "vegetarian course" uses katsuobushi (dried bonito fish) dashi. Stick with Shigetsu (100% vegan Buddhist shojin ryori)!', map: PLACES.tenryuji },
+
+  // ==================== OSAKA — FROM GOOGLE SHEET ====================
+  { source: 'sheet', city: 'Osaka', name: 'OKO Takoyaki & OKO Fun Okonomiyaki Bar', type: '100% Vegan · Osaka Classics', note: 'Both OKO Takoyaki & OKO Fun Okonomiyaki Bar (2-4-13 Dotonbori, opens 18:00, arrive 17:50!) serve 100% plant-based zero-dashi Osaka street icons!', map: PLACES.okoOkonomiyaki },
+  { source: 'sheet', city: 'Osaka', name: 'MERCY Vegan Factory Osaka (Closed Sat)', type: '100% Vegan · Donuts & Sandos', note: '2-4-15 Kawarayamachi (open Sun 8:00–21:00, closed Saturdays!). Fluffy donuts, "egg" sandwiches, katsu sandos & curry.', map: PLACES.mercyVegan, web: 'https://www.mercy-vegan.jp/restaurants/' },
+  { source: 'sheet', city: 'Osaka', name: 'Paprika Shokudo Vegan', type: '100% Vegan · Izakaya & Curry', note: '1-9-9 Shinmachi (near Yotsubashi Stn). Osaka\'s classic organic vegan Japanese comfort food & curry.', map: PLACES.paprikaShokudo },
+  { source: 'sheet', city: 'Osaka', name: 'Aju (Must Visit! — Nakazaki)', type: '100% Vegan · Curry, Carbonara Udon & Okonomiyaki', note: '1-10-14 Nakazaki (Kita-ku, max group size 4 — fits your exact group!). Open Sun 11:40–13:30 & 17:30–21:30 (closed Mon).', map: PLACES.ajuOsaka, web: 'https://aju-osaka.netlify.app/' },
+  { source: 'sheet', city: 'Osaka', name: "LUU's Bao Vegan", type: '100% Vegan · Taiwanese Bao', note: 'Fluffy plant-based Taiwanese gua bao buns & snacks in Osaka.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Vegan Ramen by Playpen Friends', type: '100% Vegan · Ramen', note: 'Dedicated vegan-friendly ramen bar in central Osaka.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Shogun Burger (Shinsaibashi)', type: '⚠️ Order Plant-Based Burger Only', note: 'High-quality plant-based burger option at a Wagyu burger chain — specify vegan/plant-based patty.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Gyozaoh! Dotonbori', type: '⚠️ Order Vegan Gyoza Menu', note: 'Popular Dotonbori dumpling bar with clearly labeled vegan/vegetarian gyoza right in the center.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Chao Chao Gyoza (Dotonbori / Namba)', type: '⚠️ Order Veg Gyoza Option', note: 'Famous crispy Osaka gyoza chain — ask for vegetable-only gyoza (confirm no pork/chicken/fish stock).', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Anosaki Konosaki & Ramen Chidori & Osaka Engine Ramen', type: '⚠️ Vegan Ramen Options', note: 'Shortlisted Osaka noodle/ramen picks from your sheet — always confirm vegan broth when ordering.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: "Rikuro's Cheesecake (Namba Main Store)", type: 'Dairy/Eggs OK · Bakery', note: 'Famous freshly baked jiggly Japanese cheesecake (dairy & eggs OK, zero dashi/gelatin).', map: PLACES.rikurosNamba, web: 'https://www.rikuro.co.jp/' },
+  { source: 'sheet', city: 'Osaka', name: '10 Yen Cheese Bread (Daiou Cheese Jyu-en Pan)', type: 'Dairy/Eggs OK · Street Snack', note: 'Melty mozzarella stuffed coin-shaped pancake right in Dotonbori!', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Pivot Base Cafe & Bar (Dotonbori)', type: 'Veg-Friendly · Travel Café', note: 'Dotonbori café with vegetarian/vegan dishes & tourist lounge.', map: PLACES.dotonboriGlico },
+  { source: 'sheet', city: 'Osaka', name: 'Gram Pancakes, Cafe Annon, Marufuku, Sakimoto Bakery, Grenier, Mooken & Kopimal Cafe', type: 'Dairy/Eggs OK · Osaka Cafés & Sweets', note: 'All shortlisted across your Foods & Places tabs (fluffy pancakes, shokupan toast, mille-feuille, cream puffs, Shinsekai strawberry crepe, Cafe Bonne Journee & Chatei Jin)!', map: PLACES.rikurosNamba },
+  { source: 'sheet', city: 'Osaka', name: "Henry's Pizza (Chuo-ku)", type: 'Dairy OK · NY-Style Pizza', note: 'Shortlisted in Places to Visit — order cheese/margherita slices (no pepperoni/anchovy).', map: '4-chōme-2-2 Tanimachi, Chuo Ward, Osaka' },
+  { source: 'sheet', trap: true, city: 'Osaka', name: 'Kura Sushi — ⚠️ CAUTION (Limited Veg / Dashi Risk)', type: '⚠️ VERY LIMITED VEG — CHECK DASHI', note: 'Conveyor-belt sushi chain: only cucumber/avocado/natto rolls & fries are safe; tamago, inari & miso soup usually contain bonito dashi!', map: PLACES.dotonboriGlico },
+
+  // ==================== TAKAYAMA — SHEET + GEMINI ====================
+  { source: 'sheet', city: 'Takayama', name: 'Visai Ramen (Lunch/Afternoon Only!)', type: '100% Vegan · Ramen', note: '5-15-3 Hanasatomachi. Open 12:00–17:00 (L.O. 16:00, closed Wed) — NOT open for evening dinner! Rich vegan spicy tantan & clear soy ramen.', map: PLACES.visaiRamen, web: 'https://takayama.creative-r.com/visai' },
+  { source: 'sheet', city: 'Takayama', name: 'Koma Coffee (Edible Cookie Cup Coffee)', type: 'Dairy/Eggs OK · Takayama Café', note: 'Listed in your Foods tab! Specialty espresso served inside an edible cookie cup in Takayama Old Town.', map: PLACES.sanmachiSuji },
+  { source: 'sheet', city: 'Takayama', name: 'Cha-no-me Cafe & My Muesli', type: 'Veg Café / Breakfast', note: 'Shortlisted in your Takayama tabs for cozy tea/sweets & muesli breakfast.', map: PLACES.sanmachiSuji },
+  { source: 'ai', city: 'Takayama', name: 'Suzuya (Closed Tue · Open Mon Dinner!)', type: 'Veg Option · Hot Pot', note: '24 Hanakawamachi (17:00–21:00, last entry 19:30). Hearty vegan/veg hot pot — ideal for Day 5 (Mon) dinner!', map: PLACES.suzuyaTakayama },
+  { source: 'ai', city: 'Takayama', name: 'Royal Nan House (Open Tue Dinner!)', type: 'Indian Veg · Open Daily', note: '6-18 Hanasatomachi (5m walk from KOKO Hotel). Open daily 11:00–15:00 & 17:00–21:30 — best Day 6 (Tue) dinner pick when vegan shops close!', map: PLACES.royalNanHouse },
+  { source: 'ai', city: 'Takayama', name: 'Ebisu Soba (Closed Tue · Open Wed Lunch!)', type: 'Kombu/Mushroom Broth', note: '46 Kamininomachi (11:00–14:30). Historic 1898 handmade soba shop with a clearly marked vegan mushroom & kelp broth menu!', map: PLACES.ebisuSoba },
+  { source: 'ai', city: 'Takayama', name: 'Ramen Kamon (Closed Mon & Tue)', type: 'Vegan Certified · Ramen', note: '2-19 Honmachi. Vege Project Japan certified vegan ramen! Open Wed–Sun 11:00–14:30 (great Wed lunch backup!).', map: PLACES.ramenKamon },
+  { source: 'ai', city: 'Takayama', name: 'Falo Coffee Brewers (Closed Wed)', type: 'Cafe / Veg · Coffee', note: '45-3 Kamiichinomachi. Specialty oat/soy flat whites, vegan muffins & granola bowls. Great Tue afternoon warm-up!', map: PLACES.faloCoffee },
+
+  // ==================== KAWAGUCHIKO (MT. FUJI) — SHEET + GEMINI ====================
+  { source: 'sheet', city: 'Kawaguchiko', name: 'Lake Bake Cafe (2585-85 Oishi · 2m from Stay!)', type: 'Dairy/Eggs OK · Lakefront Bakery', note: 'Literally 2 mins from your 100 Ōishi B Airbnb! Open Mon & Tue 10:00–17:00 (closed Wed). Takeaway artisanal breads & pastries — CASH ONLY!', map: PLACES.lakeBake },
+  { source: 'sheet', city: 'Kawaguchiko', name: 'Cisco Coffee (Kawaguchiko)', type: 'Dairy/Eggs OK · Roastery Café', note: 'San Francisco-style specialty coffee & waffles/cakes near Lake Kawaguchiko.', map: '927-1 Kodachi, Fujikawaguchiko, Yamanashi' },
+  { source: 'sheet', city: 'Kawaguchiko', name: 'Namaste Fuji Indian & Ganga Fuji Curry', type: 'Indian Veg Options', note: 'Both shortlisted in your Fuji Foods tab — reliable vegetarian curries & naan near Kawaguchiko!', map: 'Funatsu, Fujikawaguchiko, Yamanashi' },
+  { source: 'sheet', city: 'Kawaguchiko', name: 'Organic Cafe, Veggie Table, Gateway Fujiyama & Whale Cafe', type: 'Sheet Fuji Shortlist', note: 'All 4 listed in your Fuji Foods / Places tabs (Gateway Fujiyama is right inside Kawaguchiko Station — verify veg items!).', map: PLACES.kominkaNakamura },
+  { source: 'ai', city: 'Kawaguchiko', name: 'Kominka Nakamura', type: '100% Vegan · Farmhouse Box', note: '150-year-old Edo farmhouse serving a multi-tiered vegan lacquer lunch box & matcha.', map: PLACES.kominkaNakamura },
+  { source: 'ai', city: 'Kawaguchiko', name: 'Momijitei-Hoto (Closes 16:00–17:00)', type: 'Kombu Dashi Available', note: '3067-1 Kawaguchi. Ask for vegan Hoto noodles — staff happily prepare it with kombu (kelp) stock! Arrive by 15:20.', map: PLACES.momijiteiHoto },
+  { source: 'ai', city: 'Kawaguchiko', name: 'Trattoria La Luce (3317 Funatsu)', type: 'Veg/Vegan Friendly · Italian', note: 'Mt. Fuji lava-stone roasted vegan veggie pizza & porcini-kombu truffle pasta (great evening dinner spot!).', map: PLACES.laLuceFuji, web: 'https://laluce-kawaguchiko.com/' },
+  { source: 'ai', city: 'Kawaguchiko', name: 'Plant Nation - Vegan Kitchen', type: '100% Vegan · Asian/Japanese', note: '100% plant-based Asian fusion & Japanese dishes in Funatsu.', map: PLACES.kominkaNakamura },
+
+  // ==================== DISNEYSEA — ADDED BY GEMINI ====================
+  { source: 'ai', city: 'DisneySea', name: 'Casbah Food Court', type: 'Plant-Based Menu', note: 'Official Plant-Based Vegetable Curry (Medium, ¥890) in Arabian Coast.', map: PLACES.disneySea },
+  { source: 'ai', city: 'DisneySea', name: "Zambini Brothers' Ristorante", type: 'Plant-Based Menu', note: 'Official Plant-Based Spaghetti with Vegetable Sauce (¥1,200) in Mediterranean Harbor.', map: PLACES.disneySea },
+  { source: 'ai', city: 'DisneySea', name: 'The Snuggly Duckling (Fantasy Springs)', type: 'Plant-Based Menu · Mobile Order', note: 'Official Plant-Based Burger set (¥1,490) in Fantasy Springs — Disney Mobile Order required!', map: PLACES.disneySea },
+  { source: 'ai', city: 'DisneySea', name: 'Ristorante di Canaletto & Restaurant Sakura', type: 'Plant-Based Menu', note: 'Canaletto: Plant-Based Vegetable Pizza (¥2,800). Sakura: Plant-Based Tempura Rice Bowl (¥2,900).', map: PLACES.disneySea },
+
+  // ==================== KONBINI / SWEETS — FROM GOOGLE SHEET ====================
+  { source: 'sheet', city: 'Konbini', name: '7-Eleven Veg Haul (All 11 Sheet Picks!)', type: 'Dairy/Eggs OK · 7-Eleven Cheat Sheet', note: 'Direct from your Foods tab: Cafe Latte · Mac & Cheese · Fruit Cream Sandwiches · Frozen Fruit Smoothie · Hash Browns · Ohayo Crème Brûlée Ice Cream · Hokkaido Ice Cream · Corn & Cheese Roll · Milk Roll Cake · Egg Sandwich (Tamago Sando) · Strawberry Milk Smoothie!', map: '7-Eleven Japan' },
+  { source: 'sheet', city: 'Konbini', name: 'Cremia Soft-Serve (Excelsior Caffé)', type: 'Dairy/Eggs OK · Soft-Serve', note: 'Rich Hokkaido cream soft-serve in a langue-de-chat cookie cone (found at Excelsior Caffé & tourist spots).', map: PLACES.komedaIs },
+  { source: 'sheet', city: 'Konbini', name: 'Monteur Cheese Block in Gold Wrap', type: 'Dairy/Eggs OK · Convenience Store', note: 'Shortlisted convenience store cheesecake block! Also safe: salted/kombu/ume onigiri (always check label for bonito/katsuo).', map: '7-Eleven Japan' }
+
+];
+
+const PREP_ITEMS = [
+  { id: 'p1', title: 'Keep Outbound Japan Travel Insurance PDF Saved Offline (Dec 9–24)', desc: 'Keep both your outbound Japan medical policy PDF and MMT return policy (203092628671284701) saved on all 4 phones.' },
+  { id: 'p2', title: 'Pay KOKO HOTEL Hida Takayama before Dec 10', desc: '₹14,720 on the HDFC Card (free cancellation until Dec 13 23:59).' },
+  { id: 'p3', title: 'Book Tokyo DisneySea Tickets (Wed, Dec 23)', desc: 'Book via Klook or Official Tokyo Disney Resort website ASAP — Dec 23 is peak Christmas week!' },
+  { id: 'p4', title: 'Book teamLab Biovortex Kyoto Timed Entry (Fri, Dec 18)', desc: 'Target ~16:30–17:00 slot after Arashiyama & Kinkaku-ji. Near Kyoto Station Hachijo East Exit.' },
+  { id: 'p5', title: 'Book One-Way Car Rental: Mishima Pickup (Dec 21 12:15) → Ueno/Tokyo Drop-off (Dec 22 ~16:00)', desc: 'Request SNOW/STUDLESS TIRES + ETC Card. Carry Physical 1949 IDP + Indian DL + Passport.' },
+  { id: 'p6', title: 'Reserve Shirakawa-go Round-Trip Nohi Bus (Tue, Dec 15)', desc: 'Book seats online from Takayama Nohi Bus Center (Dec buses sell out!).' },
+  { id: 'p7', title: 'Check 2nd Pair\'s Hida 9 Collection Code (Dec 14)', desc: 'Only 1 voucher (Adult x2, code 09992038400) was attached — save the 2nd pair\'s code offline too.' },
+  { id: 'p8', title: 'Notify Sumida-ku Airbnb Host (5-12-17 Yahiro) of ~02:30 AM Arrival', desc: 'Flight lands 01:00 AM on Dec 11; confirm self-check-in lockbox/code.' },
+  { id: 'p9', title: 'Complete Visit Japan Web + SG Arrival Card', desc: 'Fill SG Arrival Card (within 3 days of Dec 10) & Visit Japan Web QR for fast Haneda entry.' },
+  { id: 'p10', title: 'Complete India e-Arrival Card (within 72h of Dec 24)', desc: 'Mandatory online form before landing back in Chennai on Dec 24.' }
+];
+
+const SHOP_ITEMS = [
+  { id: 's1', title: 'Uniqlo + GU Flagship (Same Building!)', desc: 'Marronnier Gate Ginza 2 (UNIQLO TOKYO 1F–4F + GU 5F) — Day 2', map: PLACES.marronnierGinza },
+  { id: 's2', title: 'Onitsuka Tiger Sneakers', desc: 'Onitsuka Tiger Ginza Red Concept Store (4-5-1 Ginza) & Yellow Concept Store (5-6-2 Ginza) — Day 2', map: PLACES.onitsukaRed },
+  { id: 's3', title: 'Seiko Watch & ReFa Blow Dryer / Comb', desc: 'Yodobashi-Akiba (Day 4), Yodobashi Shinjuku Watch Pavilion (Day 3), or Bic Camera (10% Tax-Free + 5–7% tourist coupons! Check 100V vs dual voltage on ReFa!)', map: PLACES.yodobashiAkiba },
+  { id: 's4', title: 'JINS Glasses (Prescription in ~30–60 min!) + Fashion Hubs', desc: 'JINS (Ginza/Shibuya/Shinjuku — tax-free!), Shibuya 109, Lumine EST (Shinjuku), Beams Japan (Shinjuku), LOFT, Muji & Keyuca', map: PLACES.shibuyaSky },
+  { id: 's5', title: 'Harry Potter Shop Harajuku & Kiddy Land (Sanrio / Hello Kitty)', desc: 'Omotesando / Harajuku walk on Day 3 (Tax-Free at Kiddy Land!)', map: PLACES.kiddyLand },
+  { id: 's6', title: 'Kitchen Haul (Doguyasuji Osaka · Day 11 or Kappabashi Tokyo)', desc: 'Japanese Chef Knife, Ramen Bowls, Japanese Bowls w/ Lids, Kids & Adult Chopsticks, Tamagoyaki Omelette Pan, Hot Pot Pan w/ Wooden Lid, Ramen Noodle Strainer, Onigiri Maker & Bento Boxes!', map: PLACES.doguyasuji },
+  { id: 's7', title: 'Itoya Stationery, Muji Erasers & Goshuin Stamp Book', desc: 'G.Itoya 12-floor flagship in Ginza (Day 2) — stamps, stickers, journaling items, cards, Muji erasers + Goshuincho at Meiji Jingu / Senso-ji', map: PLACES.itoyaGinza },
+  { id: 's8', title: 'Shupatto Foldable Bag, Pon Pon Dry Shampoo, Daiso & 3COINS', desc: 'Don Quijote Akihabara (Day 4) / Dotonbori + 3COINS & Daiso', map: PLACES.donkiAkiba },
+  { id: 's9', title: 'Skincare, Hair & Makeup Haul + Walking Foot Patches', desc: 'Biore UV, Fino Hair Mask, &honey Shampoo, Keana Rice Mask, Senka Perfect Whip, Melano CC Vitamin C, Biodance/Medicube Masks, Torriden Lip Balm, Lip Tint, TIRTIR Foundation, Nail Cutter & Pain/Foot Patches @ Matsumoto Kiyoshi / Donki', map: PLACES.donkiAkiba },
+  { id: 's10', title: 'Japanese Pantry Ingredients (⚠️ Dashi / Veg Check!)', desc: 'SAFE: Matcha, potato starch, nori seaweed, panko, jasmine/sushi rice, shaped pasta, somen/soba/udon (dry noodles), S&B Golden Curry cubes (naturally vegan!), spicy curry powder, chili oil, garlic oil, coffee creamer. ⚠️ WATCHOUTS FROM YOUR SHEET: Skip Ichiran Ramen ready mix (pork/fish extract!) & Chicken Stock Cubes (non-veg!), and check Instant Miso Soup packs for kombu-only (most have bonito dashi)!', map: PLACES.donkiAkiba },
+  { id: 's11', title: 'Custom Souvenir @ Object Osaka & Regional KitKats', desc: 'Custom patches/pouches at Object Osaka (Day 11) + regional KitKats & Takayama sake glasses', map: PLACES.objectOsaka }
+];
+
+let currentCity = 'all';
+let currentFoodCity = 'all';
+let currentFoodSource = 'all';
+const STORAGE_KEY = 'jp2026_checks_v8';
+
+function getChecks() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+function toggleCheck(id) {
+  const c = getChecks();
+  c[id] = !c[id];
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); } catch {}
+  renderItinerary();
+  renderPrep();
+}
+
+function renderItinerary() {
+  const checks = getChecks();
+  const container = document.getElementById('itineraryContainer');
+  const openIds = new Set([...document.querySelectorAll('.day-card.open')].map(el => el.dataset.id));
+  const isFirstRender = container.innerHTML === '';
+
+  container.innerHTML = ITINERARY
+    .filter(d => currentCity === 'all' || d.city === currentCity)
+    .map((d, idx) => {
+      const isOpen = isFirstRender ? (idx < 3) : openIds.has(d.id);
+      const fullUrl = buildFullDayUrl(d.fullRoute);
+      const modeHint = !d.fullRoute ? ''
+        : d.fullRoute.mode === 'driving'
+          ? 'Car route with all stops pinned'
+          : 'Opens in Car mode for full-day pin overview (use individual Route → links below for live metro/walking legs)';
+      return `
+      <div class="day-card ${isOpen ? 'open' : ''}" data-id="${d.id}">
+        <div class="day-header" onclick="this.parentElement.classList.toggle('open')">
+          <div>
+            <span class="day-badge">${d.day} · ${d.date}</span>
+            <div class="day-title">${d.title}</div>
+            <div class="day-stay">🏨 ${d.stay}</div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="day-body">
+          ${fullUrl ? `
+          <div class="full-route-bar">
+            <div class="full-route-info">
+              <div>🧭 ${d.fullRoute.label}</div>
+              <div class="full-route-sub">${modeHint}</div>
+            </div>
+            <a class="full-route-btn" target="_blank" href="${fullUrl}">🗺️ Open Full Day Route</a>
+          </div>` : ''}
+          ${d.items.map(it => {
+            if (it.transit) {
+              const legUrl = it.leg ? gdirLeg(it.leg[0], it.leg[1], it.leg[2] || 'transit') : null;
+              return `
+              <div class="transit-leg">
+                <span>${it.transit}</span>
+                ${legUrl ? `<a target="_blank" href="${legUrl}">Route →</a>` : ''}
+              </div>`;
+            }
+            const done = !!checks[it.id];
+            return `
+            <div class="timeline-item ${it.anchor ? 'stay-anchor' : ''}">
+              <div class="time-col">${it.time}</div>
+              <div class="item-content">
+                <div class="item-head">
+                  <div class="item-title ${done ? 'done' : ''}">${it.anchor ? '🏠 ' : ''}${it.title}</div>
+                  ${it.anchor ? '' : `<button class="check-btn ${done ? 'checked' : ''}" onclick="toggleCheck('${it.id}')" title="Mark done">${done ? '✓' : ''}</button>`}
+                </div>
+                <div class="item-desc" style="white-space:pre-line;">${it.desc}</div>
+                <div class="tag-row">
+                  ${(it.tags || []).map(tg => `<span class="tag tag-${tg.c}">${tg.t}</span>`).join('')}
+                  ${it.map ? `<a class="map-link" target="_blank" href="${gmap(it.map)}">📍 Pin</a>` : ''}
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function renderFood() {
+  const q = (document.getElementById('foodSearch')?.value || '').toLowerCase();
+  const container = document.getElementById('foodContainer');
+  const list = FOODS.filter(f =>
+    (currentFoodSource === 'all' || (currentFoodSource === 'trap' ? !!f.trap : f.source === currentFoodSource)) &&
+    (currentFoodCity === 'all' || f.city === currentFoodCity) &&
+    (f.name.toLowerCase().includes(q) || f.note.toLowerCase().includes(q) || f.city.toLowerCase().includes(q) || f.type.toLowerCase().includes(q))
+  );
+  container.innerHTML = list.length ? list.map(f => {
+    const isSheet = f.source === 'sheet';
+    const isTrap = !!f.trap;
+    const badge = isTrap
+      ? `<span class="tag tag-trap">🚨 Dietary Warning (Sheet)</span>`
+      : (isSheet
+          ? `<span class="tag tag-sheet">📋 From Google Sheet</span>`
+          : `<span class="tag tag-ai">✨ Added by Gemini</span>`);
+    return `
+    <div class="card ${isTrap ? 'is-trap' : (isSheet ? 'from-sheet' : 'from-ai')}">
+      <div class="card-top-meta">
+        <span class="card-label" style="margin-bottom:0;">${f.city} · ${f.type}</span>
+        ${badge}
+      </div>
+      <h3>${f.name}</h3>
+      <p>${f.note}</p>
+      <div class="tag-row">
+        <a class="map-link" target="_blank" href="${gmap(f.map)}">📍 Google Maps</a>
+        ${f.web ? `<a class="map-link" target="_blank" href="${f.web}">🌐 Website</a>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '<p style="color:var(--muted); padding:12px;">No matching food spots found.</p>';
+}
+
+function renderPrep() {
+  const checks = getChecks();
+  const makeList = (arr) => arr.map(it => {
+    const done = !!checks[it.id];
+    return `
+    <div class="checklist-item">
+      <button class="check-btn ${done ? 'checked' : ''}" onclick="toggleCheck('${it.id}')">${done ? '✓' : ''}</button>
+      <div style="flex:1;">
+        <div class="item-title ${done ? 'done' : ''}">${it.title}</div>
+        <div class="item-desc">${it.desc}</div>
+        ${it.map ? `<div class="tag-row"><a class="map-link" target="_blank" href="${gmap(it.map)}">📍 Maps</a></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('prepList').innerHTML = makeList(PREP_ITEMS);
+  document.getElementById('shopList').innerHTML = makeList(SHOP_ITEMS);
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterCity(city, btn) {
+  currentCity = city;
+  document.querySelectorAll('#cityFilters .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderItinerary();
+}
+
+function filterFoodSource(src, btn) {
+  currentFoodSource = src;
+  document.querySelectorAll('#foodSourceFilters .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderFood();
+}
+
+function filterFoodCity(city, btn) {
+  currentFoodCity = city;
+  document.querySelectorAll('#foodFilters .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderFood();
+}
+
+function toggleAllDays(expand) {
+  document.querySelectorAll('.day-card').forEach(el => el.classList.toggle('open', expand));
+}
+
+function openDashiModal() { document.getElementById('dashiModal').classList.add('open'); }
+function closeDashiModal() { document.getElementById('dashiModal').classList.remove('open'); }
+
+function copyText(txt) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  const t = document.getElementById('toast');
+  t.textContent = 'Copied: ' + txt;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+renderItinerary();
+renderFood();
+renderPrep();
+</script>
+</body>
+</html>
